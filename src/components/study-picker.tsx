@@ -79,7 +79,9 @@ export function StudyPicker({ prefs, onChange }: StudyPickerProps) {
         </div>
         <p className="study-picker__hint">
           Включайте и выключайте разделы и темы — колода вопросов меняется сразу.
-          Сейчас в игре: <strong>{counts.formulas}</strong> формул.
+          По выбранным разделам и темам доступно{" "}
+          <strong>{counts.formulas}</strong> формул (вкладка ниже может сузить
+          колоду ещё сильнее).
         </p>
         <div className="study-picker__actions">
           <Button type="button" variant="outline" size="sm" onClick={enableAll}>
