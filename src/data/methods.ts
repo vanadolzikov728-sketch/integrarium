@@ -1,3 +1,7 @@
+export type ExampleStep =
+  | { kind: "text"; content: string }
+  | { kind: "latex"; content: string };
+
 export type MethodBlock = {
   title: string;
   body?: string;
@@ -5,7 +9,7 @@ export type MethodBlock = {
   steps?: string[];
   example?: {
     prompt: string;
-    steps: string[];
+    steps: ExampleStep[];
     answer: string;
   };
 };
@@ -46,8 +50,14 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\cos 3x\\,dx",
           steps: [
-            "\\int \\cos 3x\\,dx = \\dfrac{1}{3}\\int \\cos 3x\\,d(3x)",
-            "= \\dfrac{1}{3}\\sin 3x + C",
+            {
+              kind: "latex",
+              content: "\\int \\cos 3x\\,dx = \\dfrac{1}{3}\\int \\cos 3x\\,d(3x)",
+            },
+            {
+              kind: "latex",
+              content: "= \\dfrac{1}{3}\\sin 3x + C",
+            },
           ],
           answer: "\\dfrac{1}{3}\\sin 3x + C",
         },
@@ -57,9 +67,18 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\dfrac{dx}{\\sin^{2}x\\cos^{2}x}",
           steps: [
-            "\\int \\dfrac{\\sin^{2}x+\\cos^{2}x}{\\sin^{2}x\\cos^{2}x}\\,dx",
-            "= \\int \\dfrac{dx}{\\cos^{2}x} + \\int \\dfrac{dx}{\\sin^{2}x}",
-            "= \\operatorname{tg} x - \\operatorname{ctg} x + C",
+            {
+              kind: "latex",
+              content: "\\int \\dfrac{\\sin^{2}x+\\cos^{2}x}{\\sin^{2}x\\cos^{2}x}\\,dx",
+            },
+            {
+              kind: "latex",
+              content: "= \\int \\dfrac{dx}{\\cos^{2}x} + \\int \\dfrac{dx}{\\sin^{2}x}",
+            },
+            {
+              kind: "latex",
+              content: "= \\operatorname{tg} x - \\operatorname{ctg} x + C",
+            },
           ],
           answer: "\\operatorname{tg} x - \\operatorname{ctg} x + C",
         },
@@ -82,21 +101,52 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         title: "I тип",
         body: "∫ Pₙ(x)·f(ax) dx, где f ∈ {e^{ax}, a^{ax}, sin ax, cos ax}. Берут u = Pₙ(x), dv — остальное.",
         latex: [
-          "\\int (x^{2}+1)\\sin 5x\\,dx:\\quad u=x^{2}+1,\\ dv=\\sin 5x\\,dx",
-          "\\int x e^{7x}\\,dx:\\quad u=x,\\ dv=e^{7x}\\,dx",
+          "\\int (x^{2}+1)\\sin 5x\\,dx:\\quad u=x^{2}+1,\\; dv=\\sin 5x\\,dx",
+          "\\int x e^{7x}\\,dx:\\quad u=x,\\; dv=e^{7x}\\,dx",
         ],
+        example: {
+          prompt: "\\int (2x+3)\\,e^{4x}\\,dx",
+          steps: [
+            {
+              kind: "latex",
+              content:
+                "u=2x+3,\\; du=2\\,dx;\\quad dv=e^{4x}\\,dx,\\; v=\\dfrac{1}{4}e^{4x}",
+            },
+            {
+              kind: "latex",
+              content:
+                "= (2x+3)\\cdot\\dfrac{1}{4}e^{4x} - \\int \\dfrac{1}{4}e^{4x}\\cdot 2\\,dx",
+            },
+            {
+              kind: "latex",
+              content:
+                "= \\dfrac{1}{4}(2x+3)e^{4x} - \\dfrac{1}{2}\\int e^{4x}\\,dx",
+            },
+            {
+              kind: "latex",
+              content:
+                "= \\dfrac{1}{4}(2x+3)e^{4x} - \\dfrac{1}{8}e^{4x} + C",
+            },
+          ],
+          answer: "\\dfrac{1}{4}(2x+3)e^{4x} - \\dfrac{1}{8}e^{4x} + C",
+        },
       },
       {
         title: "II тип",
-        body: "∫ Pₙ(x)·{ln x, arcsin x, arccos x, arctg x, arcctg x} dx. В качестве u берут трансцендентную функцию, dv = Pₙ(x) dx (иногда Pₙ=1).",
-      },
-      {
-        title: "Пример",
+        body: "∫ Pₙ(x)·{ln x, arcsin x, arccos x, arctg x, arcctg x} dx. В качестве u берут трансцендентную функцию, dv = Pₙ(x) dx (иногда Pₙ = 1).",
         example: {
           prompt: "\\int \\ln x\\,dx",
           steps: [
-            "u=\\ln x,\\ du=\\dfrac{dx}{x};\\quad dv=dx,\\ v=x",
-            "= x\\ln x - \\int x\\cdot\\dfrac{1}{x}\\,dx = x\\ln x - x + C",
+            {
+              kind: "latex",
+              content:
+                "u=\\ln x,\\; du=\\dfrac{1}{x}\\,dx;\\quad dv=dx,\\; v=x",
+            },
+            {
+              kind: "latex",
+              content:
+                "= x\\ln x - \\int x\\cdot\\dfrac{1}{x}\\,dx = x\\ln x - x + C",
+            },
           ],
           answer: "x\\ln x - x + C",
         },
@@ -112,12 +162,24 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int e^{2x}\\sin 5x\\,dx",
           steps: [
-            "Дважды по частям → исходный интеграл снова появляется",
-            "\\dfrac{29}{25}I = -\\dfrac{1}{5}e^{2x}\\cos 5x + \\dfrac{2}{25}e^{2x}\\sin 5x",
-            "I = \\dfrac{e^{2x}}{29}(2\\sin 5x - 5\\cos 5x) + C",
+            {
+              kind: "text",
+              content:
+                "Дважды по частям → исходный интеграл снова появляется.",
+            },
+            {
+              kind: "latex",
+              content:
+                "\\dfrac{29}{25}I = -\\dfrac{1}{5}e^{2x}\\cos 5x + \\dfrac{2}{25}e^{2x}\\sin 5x",
+            },
+            {
+              kind: "latex",
+              content:
+                "I = \\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x - 5\\cos 5x\\bigr) + C",
+            },
           ],
           answer:
-            "\\dfrac{e^{2x}}{29}(2\\sin 5x - 5\\cos 5x) + C",
+            "\\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x - 5\\cos 5x\\bigr) + C",
         },
       },
     ],
@@ -154,9 +216,18 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\dfrac{x+1}{x^{2}+8x+20}\\,dx",
           steps: [
-            "x^{2}+8x+20=(x+4)^{2}+4,\\quad x+4=t",
-            "\\int \\dfrac{t-3}{t^{2}+4}\\,dt = \\dfrac{1}{2}\\ln|t^{2}+4| - \\dfrac{3}{2}\\operatorname{arctg}\\dfrac{t}{2}",
-            "= \\dfrac{1}{2}\\ln|(x+4)^{2}+4| - \\dfrac{3}{2}\\operatorname{arctg}\\dfrac{x+4}{2} + C",
+            {
+              kind: "latex",
+              content: "x^{2}+8x+20=(x+4)^{2}+4,\\quad x+4=t",
+            },
+            {
+              kind: "latex",
+              content: "\\int \\dfrac{t-3}{t^{2}+4}\\,dt = \\dfrac{1}{2}\\ln|t^{2}+4| - \\dfrac{3}{2}\\operatorname{arctg}\\dfrac{t}{2}",
+            },
+            {
+              kind: "latex",
+              content: "= \\dfrac{1}{2}\\ln|(x+4)^{2}+4| - \\dfrac{3}{2}\\operatorname{arctg}\\dfrac{x+4}{2} + C",
+            },
           ],
           answer:
             "\\dfrac{1}{2}\\ln|(x+4)^{2}+4| - \\dfrac{3}{2}\\operatorname{arctg}\\dfrac{x+4}{2} + C",
@@ -200,9 +271,18 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\dfrac{x-1}{x(x+2)(x-3)}\\,dx",
           steps: [
-            "\\dfrac{x-1}{x(x+2)(x-3)} = \\dfrac{A}{x+2}+\\dfrac{B}{x-3}+\\dfrac{C}{x}",
-            "A=-\\dfrac{3}{10},\\ B=\\dfrac{2}{15},\\ C=\\dfrac{1}{6}",
-            "=-\\dfrac{3}{10}\\ln|x+2| + \\dfrac{2}{15}\\ln|x-3| + \\dfrac{1}{6}\\ln|x| + C",
+            {
+              kind: "latex",
+              content: "\\dfrac{x-1}{x(x+2)(x-3)} = \\dfrac{A}{x+2}+\\dfrac{B}{x-3}+\\dfrac{C}{x}",
+            },
+            {
+              kind: "latex",
+              content: "A=-\\dfrac{3}{10},\\ B=\\dfrac{2}{15},\\ C=\\dfrac{1}{6}",
+            },
+            {
+              kind: "latex",
+              content: "=-\\dfrac{3}{10}\\ln|x+2| + \\dfrac{2}{15}\\ln|x-3| + \\dfrac{1}{6}\\ln|x| + C",
+            },
           ],
           answer:
             "-\\dfrac{3}{10}\\ln|x+2| + \\dfrac{2}{15}\\ln|x-3| + \\dfrac{1}{6}\\ln|x| + C",
@@ -239,8 +319,14 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\dfrac{\\sin 2x}{\\sin^{4}x+\\cos^{4}x}\\,dx",
           steps: [
-            "t=\\operatorname{tg} x \\Rightarrow \\int \\dfrac{2t}{t^{4}+1}\\,dt = \\int \\dfrac{d(t^{2})}{(t^{2})^{2}+1}",
-            "= \\operatorname{arctg}(t^{2}) + C = \\operatorname{arctg}(\\operatorname{tg}^{2} x) + C",
+            {
+              kind: "latex",
+              content: "t=\\operatorname{tg} x \\Rightarrow \\int \\dfrac{2t}{t^{4}+1}\\,dt = \\int \\dfrac{d(t^{2})}{(t^{2})^{2}+1}",
+            },
+            {
+              kind: "latex",
+              content: "= \\operatorname{arctg}(t^{2}) + C = \\operatorname{arctg}(\\operatorname{tg}^{2} x) + C",
+            },
           ],
           answer: "\\operatorname{arctg}(\\operatorname{tg}^{2} x) + C",
         },
@@ -265,8 +351,14 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\sin 3x\\sin 5x\\,dx",
           steps: [
-            "= \\dfrac{1}{2}\\int(\\cos 2x - \\cos 8x)\\,dx",
-            "= \\dfrac{\\sin 2x}{4} - \\dfrac{\\sin 8x}{16} + C",
+            {
+              kind: "latex",
+              content: "= \\dfrac{1}{2}\\int(\\cos 2x - \\cos 8x)\\,dx",
+            },
+            {
+              kind: "latex",
+              content: "= \\dfrac{\\sin 2x}{4} - \\dfrac{\\sin 8x}{16} + C",
+            },
           ],
           answer: "\\dfrac{\\sin 2x}{4} - \\dfrac{\\sin 8x}{16} + C",
         },
@@ -280,8 +372,14 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\cos^{2} 3x\\,dx",
           steps: [
-            "= \\int\\bigl(\\dfrac{1}{2}+\\dfrac{1}{2}\\cos 6x\\bigr)\\,dx",
-            "= \\dfrac{x}{2} + \\dfrac{1}{12}\\sin 6x + C",
+            {
+              kind: "latex",
+              content: "= \\int\\bigl(\\dfrac{1}{2}+\\dfrac{1}{2}\\cos 6x\\bigr)\\,dx",
+            },
+            {
+              kind: "latex",
+              content: "= \\dfrac{x}{2} + \\dfrac{1}{12}\\sin 6x + C",
+            },
           ],
           answer: "\\dfrac{x}{2} + \\dfrac{1}{12}\\sin 6x + C",
         },
@@ -296,8 +394,14 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\sin^{4}x\\cos^{3}x\\,dx",
           steps: [
-            "= \\int \\sin^{4}x\\cos^{2}x\\,d(\\sin x) = \\int t^{4}(1-t^{2})\\,dt",
-            "= \\dfrac{\\sin^{5}x}{5} - \\dfrac{\\sin^{7}x}{7} + C",
+            {
+              kind: "latex",
+              content: "= \\int \\sin^{4}x\\cos^{2}x\\,d(\\sin x) = \\int t^{4}(1-t^{2})\\,dt",
+            },
+            {
+              kind: "latex",
+              content: "= \\dfrac{\\sin^{5}x}{5} - \\dfrac{\\sin^{7}x}{7} + C",
+            },
           ],
           answer: "\\dfrac{\\sin^{5}x}{5} - \\dfrac{\\sin^{7}x}{7} + C",
         },
@@ -320,8 +424,19 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
         example: {
           prompt: "\\int \\dfrac{\\sqrt[3]{x}}{\\sqrt[3]{x^{2}}-\\sqrt{x}}\\,dx",
           steps: [
-            "НОК(3,2)=6:\\ x=t^{6},\\ dx=6t^{5}\\,dt",
-            "6\\int\\dfrac{t^{4}}{t-1}\\,dt = 6\\int\\bigl(t^{3}+t^{2}+t+1+\\dfrac{1}{t-1}\\bigr)\\,dt",
+            {
+              kind: "text",
+              content: "НОК(3, 2) = 6. Подстановка:",
+            },
+            {
+              kind: "latex",
+              content: "x=t^{6},\\quad dx=6t^{5}\\,dt",
+            },
+            {
+              kind: "latex",
+              content:
+                "6\\int\\dfrac{t^{4}}{t-1}\\,dt = 6\\int\\bigl(t^{3}+t^{2}+t+1+\\dfrac{1}{t-1}\\bigr)\\,dt",
+            },
           ],
           answer:
             "6\\bigl(\\dfrac{t^{4}}{4}+\\dfrac{t^{3}}{3}+\\dfrac{t^{2}}{2}+t+\\ln|t-1|\\bigr)+C",

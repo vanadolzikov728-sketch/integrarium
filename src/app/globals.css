@@ -910,6 +910,19 @@
   margin-top: 0.35rem;
 }
 
+.methods-example__text {
+  display: block;
+  color: var(--ink);
+  font-size: 0.95rem;
+  line-height: 1.45;
+  white-space: normal;
+}
+
+.methods-example__steps .katex-host {
+  display: block;
+  max-width: 100%;
+}
+
 .methods-example__answer {
   margin: 0;
   font-weight: 600;

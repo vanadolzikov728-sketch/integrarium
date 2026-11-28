@@ -1,9 +1,25 @@
 "use client";
 
 import { useState } from "react";
-import { INTEGRATION_METHODS } from "@/data/methods";
+import { INTEGRATION_METHODS, type ExampleStep } from "@/data/methods";
 import { KatexFormula } from "@/components/katex-formula";
 import { cn } from "@/lib/utils";
+
+function ExampleSteps({ steps }: { steps: ExampleStep[] }) {
+  return (
+    <ol className="methods-example__steps">
+      {steps.map((step, index) => (
+        <li key={`${step.kind}-${index}`}>
+          {step.kind === "text" ? (
+            <span className="methods-example__text">{step.content}</span>
+          ) : (
+            <KatexFormula latex={step.content} display />
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
 
 export function MethodsTheory() {
   const [activeId, setActiveId] = useState(INTEGRATION_METHODS[0]?.id ?? "");
@@ -64,13 +80,7 @@ export function MethodsTheory() {
                 <div className="methods-example__prompt">
                   <KatexFormula latex={block.example.prompt} display />
                 </div>
-                <ol className="methods-example__steps">
-                  {block.example.steps.map((step) => (
-                    <li key={step}>
-                      <KatexFormula latex={step} display />
-                    </li>
-                  ))}
-                </ol>
+                <ExampleSteps steps={block.example.steps} />
                 <p className="methods-example__answer">
                   Ответ: <KatexFormula latex={block.example.answer} />
                 </p>
