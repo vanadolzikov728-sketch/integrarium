@@ -386,7 +386,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "le29",
     difficulty: "easy",
-    source: "Демидович, (1+x)^{1/x}",
+    source: "Демидович, (1+x)^(1/x)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to 0}(1+x)^{1/x}",
     answer: "e",
@@ -646,7 +646,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm07",
     difficulty: "medium",
-    source: "Демидович, (e^{2x}-1)/x",
+    source: "Демидович, (e^(2x)-1)/x",
     methodHint: "Эквивалентность",
     prompt: "\\lim_{x\\to 0}\\dfrac{e^{2x}-1}{x}",
     answer: "2",
@@ -698,7 +698,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm11",
     difficulty: "medium",
-    source: "Демидович, (1+3x)^{1/x}",
+    source: "Демидович, (1+3x)^(1/x)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to 0}(1+3x)^{1/x}",
     answer: "e^{3}",
@@ -764,7 +764,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm16",
     difficulty: "medium",
-    source: "Демидович, (1-cos x)/sin^{2}x",
+    source: "Демидович, (1-cos x)/sin²x",
     methodHint: "Эквивалентности",
     prompt: "\\lim_{x\\to 0}\\dfrac{1-\\cos x}{\\sin^{2}x}",
     answer: "\\dfrac{1}{2}",
@@ -868,7 +868,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm24",
     difficulty: "medium",
-    source: "Пискунов, (1+1/(2n))^{n}",
+    source: "Пискунов, (1+1/(2n))^n",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{n\\to\\infty}\\left(1+\\dfrac{1}{2n}\\right)^{n}",
     answer: "\\sqrt{e}",
@@ -946,7 +946,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm30",
     difficulty: "medium",
-    source: "Демидович, (1+x)^{α}−1",
+    source: "Демидович, (1+x)^(α)−1",
     methodHint: "Эквивалентность",
     prompt: "\\lim_{x\\to 0}\\dfrac{(1+x)^{3}-1}{x}",
     answer: "3",
@@ -998,7 +998,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm34",
     difficulty: "medium",
-    source: "Демидович, e^{-x} при x→∞",
+    source: "Демидович, e^(-x) при x→∞",
     methodHint: "Свойства",
     prompt: "\\lim_{x\\to\\infty}e^{-x}",
     answer: "0",
@@ -1011,7 +1011,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm35",
     difficulty: "medium",
-    source: "Демидович, (n!)^{1/n}/n hint skip - use simple",
+    source: "Демидович, (n!)^(1/n)/n hint skip - use simple",
     methodHint: "Последовательность",
     prompt: "\\lim_{n\\to\\infty}\\dfrac{5n-1}{2n+7}",
     answer: "\\dfrac{5}{2}",
@@ -1024,7 +1024,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm36",
     difficulty: "medium",
-    source: "Берман, (1+sin x)^{1/x}",
+    source: "Берман, (1+sin x)^(1/x)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to 0}(1+\\sin x)^{1/x}",
     answer: "e",
@@ -1168,7 +1168,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh05",
     difficulty: "hard",
-    source: "Демидович, (1+1/x)^{2x}",
+    source: "Демидович, (1+1/x)^(2x)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to\\infty}\\left(1+\\dfrac{1}{x}\\right)^{2x}",
     answer: "e^{2}",
@@ -1207,7 +1207,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh08",
     difficulty: "hard",
-    source: "Демидович, (1+x)^{1/x}−e / x",
+    source: "Демидович, (1+x)^(1/x)−e / x",
     methodHint: "Тейлор",
     prompt: "\\lim_{x\\to 0}\\dfrac{\\ln(1+x)-x}{x^{2}}",
     answer: "-\\dfrac{1}{2}",
@@ -1246,7 +1246,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh11",
     difficulty: "hard",
-    source: "Демидович, n→∞ (1+n)^{1/n}",
+    source: "Демидович, n→∞ (1+n)^(1/n)",
     methodHint: "Последовательность",
     prompt: "\\lim_{n\\to\\infty}(1+n)^{1/n}",
     answer: "1",
@@ -1259,7 +1259,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh12",
     difficulty: "hard",
-    source: "Демидович, (cos x)^{1/x²}",
+    source: "Демидович, (cos x)^(1/x²)",
     methodHint: "1^∞",
     prompt: "\\lim_{x\\to 0}(\\cos x)^{1/x^{2}}",
     answer: "e^{-1/2}",
@@ -1298,7 +1298,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh15",
     difficulty: "hard",
-    source: "Демидович, (e^x + e^{-x} − 2)/x²",
+    source: "Демидович, (e^x + e^(-x) − 2)/x²",
     methodHint: "Лопиталь / чётность",
     prompt: "\\lim_{x\\to 0}\\dfrac{e^{x}+e^{-x}-2}{x^{2}}",
     answer: "1",
@@ -1337,7 +1337,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh18",
     difficulty: "hard",
-    source: "Пискунов, (1+3/x)^{2x}",
+    source: "Пискунов, (1+3/x)^(2x)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to\\infty}\\left(1+\\dfrac{3}{x}\\right)^{2x}",
     answer: "e^{6}",
@@ -1350,7 +1350,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh19",
     difficulty: "hard",
-    source: "Демидович, n (√(n²+n)−n)",
+    source: "Демидович, n(√(n²+n)−n)",
     methodHint: "Последовательность",
     prompt: "\\lim_{n\\to\\infty}n\\bigl(\\sqrt{1+\\dfrac{1}{n}}-1\\bigr)",
     answer: "\\dfrac{1}{2}",
@@ -1416,7 +1416,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh24",
     difficulty: "hard",
-    source: "Демидович, (a^{1/x}−1)",
+    source: "Демидович, (a^(1/x)−1)",
     methodHint: "x→∞",
     prompt: "\\lim_{x\\to\\infty}x\\bigl(a^{1/x}-1\\bigr)",
     answer: "\\ln a",
@@ -1430,7 +1430,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh25",
     difficulty: "hard",
-    source: "Демидович, (sin x)/x − cos x",
+    source: "Демидович, sin x − x cos x",
     methodHint: "Тейлор",
     prompt: "\\lim_{x\\to 0}\\dfrac{\\sin x-x\\cos x}{x^{3}}",
     answer: "\\dfrac{1}{3}",
@@ -1443,7 +1443,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh26",
     difficulty: "hard",
-    source: "Берман, (1+x+x²)^{1/x}",
+    source: "Берман, (1+x+x²)^(1/x)",
     methodHint: "e",
     prompt: "\\lim_{x\\to 0}(1+x+x^{2})^{1/x}",
     answer: "e",
@@ -1495,7 +1495,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh30",
     difficulty: "hard",
-    source: "Пискунов, (e^x − e^{-x} − 2x)/x³",
+    source: "Пискунов, (e^x − e^(-x) − 2x)/x³",
     methodHint: "Лопиталь",
     prompt: "\\lim_{x\\to 0}\\dfrac{e^{x}-e^{-x}-2x}{x^{3}}",
     answer: "\\dfrac{1}{3}",
@@ -1508,7 +1508,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh31",
     difficulty: "hard",
-    source: "Демидович, (1−cos x)² / x⁴ sin? ",
+    source: "Демидович, (1−cos x)² / x⁴",
     methodHint: "Эквивалентности",
     prompt: "\\lim_{x\\to 0}\\dfrac{(1-\\cos x)^{2}}{x^{4}}",
     answer: "\\dfrac{1}{4}",
@@ -1534,7 +1534,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh33",
     difficulty: "hard",
-    source: "Демидович, (√[3]{1+x}−1)/x",
+    source: "Демидович, (∛(1+x)−1)/x",
     methodHint: "Эквивалентность",
     prompt: "\\lim_{x\\to 0}\\dfrac{\\sqrt[3]{1+x}-1}{x}",
     answer: "\\dfrac{1}{3}",
@@ -1625,7 +1625,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh40",
     difficulty: "hard",
-    source: "Демидович, e^{1/x} x→0+",
+    source: "Демидович, e^(1/x) x→0+",
     methodHint: "Односторонний",
     prompt: "\\lim_{x\\to 0^{+}}e^{1/x}",
     answer: "+\\infty",
@@ -1638,7 +1638,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh41",
     difficulty: "hard",
-    source: "Демидович, e^{1/x} x→0−",
+    source: "Демидович, e^(1/x) x→0−",
     methodHint: "Односторонний",
     prompt: "\\lim_{x\\to 0^{-}}e^{1/x}",
     answer: "0",
@@ -1651,7 +1651,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lh42",
     difficulty: "hard",
-    source: "Пискунов / Демидович, (1+x²)^{1/x²}",
+    source: "Пискунов / Демидович, (1+x²)^(1/x²)",
     methodHint: "Второй замечательный",
     prompt: "\\lim_{x\\to 0}(1+x^{2})^{1/x^{2}}",
     answer: "e",
