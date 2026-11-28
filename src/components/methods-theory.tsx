@@ -39,7 +39,9 @@ export function MethodsTheory() {
             className={cn("methods-nav__item", m.id === method.id && "is-active")}
             onClick={() => setActiveId(m.id)}
           >
-            <span className="methods-nav__num">{m.number}</span>
+            <span className="methods-nav__num">
+              {m.number === 0 ? "◎" : m.number}
+            </span>
             <span className="methods-nav__title">{m.title}</span>
           </button>
         ))}
@@ -47,7 +49,9 @@ export function MethodsTheory() {
 
       <article className="methods-article">
         <header className="methods-article__head">
-          <p className="methods-article__eyebrow">Метод №{method.number}</p>
+          <p className="methods-article__eyebrow">
+            {method.number === 0 ? "Обзор" : `Метод №${method.number}`}
+          </p>
           <h3 className="font-display text-2xl tracking-tight m-0">
             {method.title}
           </h3>
