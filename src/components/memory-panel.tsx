@@ -1,0 +1,95 @@
+"use client";
+
+import { BookMarked, X } from "lucide-react";
+import { getFormulaById } from "@/data/formulas";
+import { KatexFormula } from "@/components/katex-formula";
+import { Button } from "@/components/ui/button";
+
+type MemoryPanelProps = {
+  ids: string[];
+  onRemove: (id: string) => void;
+  onClear: () => void;
+  onPractice: () => void;
+};
+
+export function MemoryPanel({
+  ids,
+  onRemove,
+  onClear,
+  onPractice,
+}: MemoryPanelProps) {
+  const items = ids
+    .map((id) => getFormulaById(id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+
+  return (
+    <section className="memory-panel" aria-labelledby="memory-heading">
+      <div className="memory-panel__head">
+        <div className="memory-panel__title-row">
+          <BookMarked className="size-5 text-[var(--ink-accent)]" aria-hidden />
+          <h2 id="memory-heading" className="font-display text-2xl tracking-tight">
+            Для запоминания
+          </h2>
+          {items.length > 0 && (
+            <span className="memory-count">{items.length}</span>
+          )}
+        </div>
+        <p className="memory-panel__hint">
+          Сюда попадают формулы, которые вы не угадали. Повторяйте их, пока не
+          запомнятся.
+        </p>
+        {items.length > 0 && (
+          <div className="memory-panel__actions">
+            <Button type="button" onClick={onPractice}>
+              Тренировать этот список
+            </Button>
+            <Button type="button" variant="ghost" onClick={onClear}>
+              Очистить
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {items.length === 0 ? (
+        <p className="memory-empty">
+          Пока пусто — отвечайте на вопросы, и ошибки появятся здесь.
+        </p>
+      ) : (
+        <ul className="memory-list">
+          {items.map((formula) => (
+            <li key={formula.id} className="memory-item">
+              <div className="memory-item__formulas">
+                <KatexFormula latex={formula.prompt} display />
+                <span className="memory-eq" aria-hidden>
+                  =
+                </span>
+                <span className="memory-answer">
+                  <KatexFormula latex={formula.answer} display />
+                  {formula.kind === "integral" && (
+                    <span className="memory-c"> + C</span>
+                  )}
+                </span>
+              </div>
+              <div className="memory-item__meta">
+                <span className="memory-tag">
+                  {formula.kind === "integral" ? "Интеграл" : "Дифференциал"}
+                  {" · "}
+                  {formula.topic}
+                </span>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Убрать из списка"
+                  onClick={() => onRemove(formula.id)}
+                >
+                  <X className="size-4" />
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
