@@ -1,7 +1,7 @@
 "use client";
 
 import { BookMarked, X } from "lucide-react";
-import { getFormulaById } from "@/data/formulas";
+import { getFormulaById, kindLabelSingular } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { Button } from "@/components/ui/button";
 
@@ -72,7 +72,7 @@ export function MemoryPanel({
               </div>
               <div className="memory-item__meta">
                 <span className="memory-tag">
-                  {formula.kind === "integral" ? "Интеграл" : "Дифференциал"}
+                  {kindLabelSingular(formula.kind)}
                   {" · "}
                   {formula.topic}
                 </span>

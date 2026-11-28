@@ -5,17 +5,22 @@ import { Check, HelpCircle, RefreshCw, X } from "lucide-react";
 import type { Formula } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { MemoryPanel } from "@/components/memory-panel";
+import { StudyPicker } from "@/components/study-picker";
 import { Button } from "@/components/ui/button";
 import {
   buildChoices,
+  defaultStudyPrefs,
   filterFormulas,
   loadMemory,
   loadStats,
+  loadStudyPrefs,
   pickNext,
   saveMemory,
   saveStats,
+  saveStudyPrefs,
   type FilterMode,
   type Stats,
+  type StudyPrefs,
 } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 
@@ -25,13 +30,26 @@ const FILTERS: { id: FilterMode; label: string }[] = [
   { id: "all", label: "Все" },
   { id: "integral", label: "Интегралы" },
   { id: "differential", label: "Дифференциалы" },
+  { id: "derivative", label: "Производные" },
   { id: "memory", label: "Только список" },
 ];
+
+function promptLabel(kind: Formula["kind"]): string {
+  switch (kind) {
+    case "integral":
+      return "Чему равен интеграл?";
+    case "differential":
+      return "Чему равен дифференциал?";
+    case "derivative":
+      return "Чему равна производная?";
+  }
+}
 
 export function Trainer() {
   const [ready, setReady] = useState(false);
   const [memoryIds, setMemoryIds] = useState<string[]>([]);
   const [stats, setStats] = useState<Stats>({ correct: 0, wrong: 0 });
+  const [prefs, setPrefs] = useState<StudyPrefs>(defaultStudyPrefs);
   const [mode, setMode] = useState<FilterMode>("all");
   const [current, setCurrent] = useState<Formula | null>(null);
   const [choices, setChoices] = useState<string[]>([]);
@@ -40,16 +58,18 @@ export function Trainer() {
   const [streak, setStreak] = useState(0);
 
   const pool = useMemo(
-    () => filterFormulas(mode, memoryIds),
-    [mode, memoryIds],
+    () => filterFormulas(mode, memoryIds, prefs),
+    [mode, memoryIds, prefs],
   );
 
   useEffect(() => {
     const mem = loadMemory();
     const st = loadStats();
+    const study = loadStudyPrefs();
     setMemoryIds(mem);
     setStats(st);
-    const initialPool = filterFormulas("all", mem);
+    setPrefs(study);
+    const initialPool = filterFormulas("all", mem, study);
     const next = pickNext(initialPool, mem);
     setCurrent(next);
     setChoices(next ? buildChoices(next) : []);
@@ -66,8 +86,13 @@ export function Trainer() {
     saveStats(next);
   }
 
-  function loadQuestion(nextMode: FilterMode = mode, mem = memoryIds, exclude?: string) {
-    const nextPool = filterFormulas(nextMode, mem);
+  function loadQuestion(
+    nextMode: FilterMode = mode,
+    mem = memoryIds,
+    nextPrefs = prefs,
+    exclude?: string,
+  ) {
+    const nextPool = filterFormulas(nextMode, mem, nextPrefs);
     const next = pickNext(nextPool, mem, exclude);
     setCurrent(next);
     setChoices(next ? buildChoices(next) : []);
@@ -77,7 +102,17 @@ export function Trainer() {
 
   function handleFilter(nextMode: FilterMode) {
     setMode(nextMode);
-    loadQuestion(nextMode, memoryIds, current?.id);
+    loadQuestion(nextMode, memoryIds, prefs, current?.id);
+  }
+
+  function handlePrefsChange(nextPrefs: StudyPrefs) {
+    setPrefs(nextPrefs);
+    saveStudyPrefs(nextPrefs);
+    const nextPool = filterFormulas(mode, memoryIds, nextPrefs);
+    // Refresh immediately if pool emptied or current card left the selection.
+    if (!current || !nextPool.some((f) => f.id === current.id)) {
+      loadQuestion(mode, memoryIds, nextPrefs, current?.id);
+    }
   }
 
   function handleAnswer(choice: string) {
@@ -90,7 +125,6 @@ export function Trainer() {
       setFeedback("correct");
       setStreak((s) => s + 1);
       persistStats({ ...stats, correct: stats.correct + 1 });
-      // After a correct recall from memory, keep it — remove only via panel or "знаю".
     } else {
       setFeedback("wrong");
       setStreak(0);
@@ -114,12 +148,13 @@ export function Trainer() {
 
   function handleMarkKnown() {
     if (!current) return;
-    persistMemory(memoryIds.filter((id) => id !== current.id));
-    loadQuestion(mode, memoryIds.filter((id) => id !== current.id), current.id);
+    const nextMem = memoryIds.filter((id) => id !== current.id);
+    persistMemory(nextMem);
+    loadQuestion(mode, nextMem, prefs, current.id);
   }
 
   function handleNext() {
-    loadQuestion(mode, memoryIds, current?.id);
+    loadQuestion(mode, memoryIds, prefs, current?.id);
   }
 
   if (!ready) {
@@ -132,6 +167,8 @@ export function Trainer() {
 
   return (
     <div className="trainer">
+      <StudyPicker prefs={prefs} onChange={handlePrefsChange} />
+
       <div className="filter-bar" role="tablist" aria-label="Режим">
         {FILTERS.map((f) => (
           <button
@@ -160,6 +197,9 @@ export function Trainer() {
         <span>
           Серия: <strong>{streak}</strong>
         </span>
+        <span>
+          В колоде: <strong>{pool.length}</strong>
+        </span>
       </div>
 
       <section className="quiz-stage" aria-labelledby="quiz-prompt-label">
@@ -167,8 +207,8 @@ export function Trainer() {
           <div className="quiz-empty">
             <p>
               {mode === "memory"
-                ? "Список «для запоминания» пуст. Ошибитесь в общем режиме — формулы появятся здесь."
-                : "Нет формул в этом режиме."}
+                ? "В выбранных темах список «для запоминания» пуст. Ошибитесь в общем режиме — формулы появятся здесь."
+                : "Нет формул при текущем выборе. Включите разделы и темы выше."}
             </p>
             {mode === "memory" && (
               <Button type="button" onClick={() => handleFilter("all")}>
@@ -179,9 +219,7 @@ export function Trainer() {
         ) : (
           <>
             <p id="quiz-prompt-label" className="quiz-label">
-              {current.kind === "integral"
-                ? "Чему равен интеграл?"
-                : "Чему равен дифференциал?"}
+              {promptLabel(current.kind)}
               <span className="quiz-topic">{current.topic}</span>
             </p>
 

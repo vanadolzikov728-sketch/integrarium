@@ -184,6 +184,112 @@
   animation: rise-in 0.8s ease-out 0.2s both;
 }
 
+.study-picker {
+  background: color-mix(in srgb, #fff 60%, var(--paper-deep));
+  border: 1px solid color-mix(in srgb, var(--line) 85%, white);
+  border-radius: 1.25rem;
+  padding: clamp(1.15rem, 3vw, 1.75rem);
+}
+
+.study-picker__head {
+  margin-bottom: 1rem;
+}
+
+.study-picker__title-row {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 0.4rem;
+}
+
+.study-picker__title-row h2 {
+  margin: 0;
+}
+
+.study-picker__hint {
+  margin: 0;
+  color: var(--ink-muted);
+  font-size: 0.95rem;
+  max-width: 52ch;
+}
+
+.study-picker__hint strong {
+  color: var(--ink);
+}
+
+.study-picker__actions {
+  margin-top: 0.75rem;
+}
+
+.study-block + .study-block {
+  margin-top: 1rem;
+}
+
+.study-block__label {
+  margin: 0 0 0.5rem;
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.study-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.study-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--ink-muted);
+  border-radius: 999px;
+  padding: 0.45rem 0.8rem 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease,
+    transform 0.15s ease;
+}
+
+.study-toggle:hover {
+  border-color: var(--ink-accent);
+  color: var(--ink);
+}
+
+.study-toggle.is-on {
+  background: color-mix(in srgb, var(--ink-accent) 14%, white);
+  border-color: color-mix(in srgb, var(--ink-accent) 55%, var(--line));
+  color: var(--ink);
+}
+
+.study-toggle:active {
+  transform: translateY(1px);
+}
+
+.study-toggle__count {
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: rgba(21, 36, 31, 0.08);
+  color: var(--ink-muted);
+}
+
+.study-toggle.is-on .study-toggle__count {
+  background: var(--ink-accent);
+  color: #f4fbf8;
+}
+
 .trainer-loading {
   padding: 3rem 1rem;
   text-align: center;

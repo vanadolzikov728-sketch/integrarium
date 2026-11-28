@@ -1,4 +1,4 @@
-export type FormulaKind = "integral" | "differential";
+export type FormulaKind = "integral" | "differential" | "derivative";
 
 export type Formula = {
   id: string;
@@ -12,6 +12,29 @@ export type Formula = {
   /** Short topic label. */
   topic: string;
 };
+
+export const KIND_LABELS: Record<FormulaKind, string> = {
+  integral: "Интегралы",
+  differential: "Дифференциалы",
+  derivative: "Производные",
+};
+
+export const KIND_ORDER: FormulaKind[] = [
+  "integral",
+  "differential",
+  "derivative",
+];
+
+export function kindLabelSingular(kind: FormulaKind): string {
+  switch (kind) {
+    case "integral":
+      return "Интеграл";
+    case "differential":
+      return "Дифференциал";
+    case "derivative":
+      return "Производная";
+  }
+}
 
 export const FORMULAS: Formula[] = [
   // ——— Интегралы ———
@@ -389,8 +412,210 @@ export const FORMULAS: Formula[] = [
     ],
     topic: "Правила",
   },
+
+  // ——— Производные ———
+  {
+    id: "der-power",
+    kind: "derivative",
+    prompt: "\\bigl(x^{n}\\bigr)'",
+    answer: "n x^{n-1}",
+    distractors: [
+      "\\dfrac{x^{n+1}}{n+1}",
+      "n x^{n}",
+      "x^{n-1}",
+    ],
+    topic: "Степенные",
+  },
+  {
+    id: "der-sqrt",
+    kind: "derivative",
+    prompt: "\\bigl(\\sqrt{x}\\bigr)'",
+    answer: "\\dfrac{1}{2\\sqrt{x}}",
+    distractors: ["2\\sqrt{x}", "\\dfrac{1}{\\sqrt{x}}", "-\\dfrac{1}{2\\sqrt{x}}"],
+    topic: "Степенные",
+  },
+  {
+    id: "der-ln",
+    kind: "derivative",
+    prompt: "(\\ln|x|)'",
+    answer: "\\dfrac{1}{x}",
+    distractors: ["x", "\\dfrac{1}{x^{2}}", "e^{x}"],
+    topic: "Логарифм",
+  },
+  {
+    id: "der-log",
+    kind: "derivative",
+    prompt: "(\\log_{a} x)'\\ (a>0,\\ a\\neq 1)",
+    answer: "\\dfrac{1}{x\\ln a}",
+    distractors: [
+      "\\dfrac{\\ln a}{x}",
+      "\\dfrac{1}{x}",
+      "a^{x}\\ln a",
+    ],
+    topic: "Логарифм",
+  },
+  {
+    id: "der-e",
+    kind: "derivative",
+    prompt: "(e^{x})'",
+    answer: "e^{x}",
+    distractors: ["x e^{x}", "e^{x^{2}}", "\\dfrac{1}{e^{x}}"],
+    topic: "Показательные",
+  },
+  {
+    id: "der-ax",
+    kind: "derivative",
+    prompt: "(a^{x})'\\ (a>0)",
+    answer: "a^{x}\\ln a",
+    distractors: [
+      "\\dfrac{a^{x}}{\\ln a}",
+      "x a^{x-1}",
+      "a^{x}",
+    ],
+    topic: "Показательные",
+  },
+  {
+    id: "der-sin",
+    kind: "derivative",
+    prompt: "(\\sin x)'",
+    answer: "\\cos x",
+    distractors: ["-\\cos x", "\\sin x", "-\\sin x"],
+    topic: "Тригонометрия",
+  },
+  {
+    id: "der-cos",
+    kind: "derivative",
+    prompt: "(\\cos x)'",
+    answer: "-\\sin x",
+    distractors: ["\\sin x", "\\cos x", "-\\cos x"],
+    topic: "Тригонометрия",
+  },
+  {
+    id: "der-tg",
+    kind: "derivative",
+    prompt: "(\\operatorname{tg} x)'",
+    answer: "\\dfrac{1}{\\cos^{2} x}",
+    distractors: [
+      "-\\dfrac{1}{\\sin^{2} x}",
+      "\\dfrac{1}{\\sin^{2} x}",
+      "\\cos^{2} x",
+    ],
+    topic: "Тригонометрия",
+  },
+  {
+    id: "der-ctg",
+    kind: "derivative",
+    prompt: "(\\operatorname{ctg} x)'",
+    answer: "-\\dfrac{1}{\\sin^{2} x}",
+    distractors: [
+      "\\dfrac{1}{\\cos^{2} x}",
+      "\\dfrac{1}{\\sin^{2} x}",
+      "-\\dfrac{1}{\\cos^{2} x}",
+    ],
+    topic: "Тригонометрия",
+  },
+  {
+    id: "der-arcsin",
+    kind: "derivative",
+    prompt: "(\\arcsin x)'",
+    answer: "\\dfrac{1}{\\sqrt{1-x^{2}}}",
+    distractors: [
+      "\\dfrac{1}{1+x^{2}}",
+      "-\\dfrac{1}{\\sqrt{1-x^{2}}}",
+      "\\dfrac{1}{\\sqrt{1+x^{2}}}",
+    ],
+    topic: "Обратные триг.",
+  },
+  {
+    id: "der-arccos",
+    kind: "derivative",
+    prompt: "(\\arccos x)'",
+    answer: "-\\dfrac{1}{\\sqrt{1-x^{2}}}",
+    distractors: [
+      "\\dfrac{1}{\\sqrt{1-x^{2}}}",
+      "\\dfrac{1}{1+x^{2}}",
+      "-\\dfrac{1}{1+x^{2}}",
+    ],
+    topic: "Обратные триг.",
+  },
+  {
+    id: "der-arctg",
+    kind: "derivative",
+    prompt: "(\\operatorname{arctg} x)'",
+    answer: "\\dfrac{1}{1+x^{2}}",
+    distractors: [
+      "\\dfrac{1}{\\sqrt{1-x^{2}}}",
+      "\\dfrac{1}{1-x^{2}}",
+      "-\\dfrac{1}{1+x^{2}}",
+    ],
+    topic: "Обратные триг.",
+  },
+  {
+    id: "der-uv",
+    kind: "derivative",
+    prompt: "(uv)'",
+    answer: "u'v + uv'",
+    distractors: ["u'v - uv'", "\\dfrac{u'}{v'}", "u'v'"],
+    topic: "Правила",
+  },
+  {
+    id: "der-uoverv",
+    kind: "derivative",
+    prompt: "\\left(\\dfrac{u}{v}\\right)'",
+    answer: "\\dfrac{u'v - uv'}{v^{2}}",
+    distractors: [
+      "\\dfrac{uv' - u'v}{v^{2}}",
+      "\\dfrac{u'}{v'}",
+      "\\dfrac{u'v + uv'}{v^{2}}",
+    ],
+    topic: "Правила",
+  },
+  {
+    id: "der-chain",
+    kind: "derivative",
+    prompt: "\\bigl(f(g(x))\\bigr)'",
+    answer: "f'(g(x))\\,g'(x)",
+    distractors: [
+      "f'(x)\\,g'(x)",
+      "f(g'(x))",
+      "f'(g(x))",
+    ],
+    topic: "Правила",
+  },
+  {
+    id: "der-sh",
+    kind: "derivative",
+    prompt: "(\\operatorname{sh} x)'",
+    answer: "\\operatorname{ch} x",
+    distractors: [
+      "-\\operatorname{ch} x",
+      "\\operatorname{sh} x",
+      "\\operatorname{th} x",
+    ],
+    topic: "Гиперболические",
+  },
+  {
+    id: "der-ch",
+    kind: "derivative",
+    prompt: "(\\operatorname{ch} x)'",
+    answer: "\\operatorname{sh} x",
+    distractors: [
+      "-\\operatorname{sh} x",
+      "\\operatorname{ch} x",
+      "\\operatorname{th} x",
+    ],
+    topic: "Гиперболические",
+  },
 ];
 
 export function getFormulaById(id: string): Formula | undefined {
   return FORMULAS.find((f) => f.id === id);
+}
+
+export function listTopics(): string[] {
+  return [...new Set(FORMULAS.map((f) => f.topic))];
+}
+
+export function topicsForKind(kind: FormulaKind): string[] {
+  return [...new Set(FORMULAS.filter((f) => f.kind === kind).map((f) => f.topic))];
 }
