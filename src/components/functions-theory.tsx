@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import { FUNCTION_TOPICS, type ExampleStep } from "@/data/functions";
+import { GRAPH_PRESETS, type GraphPresetId } from "@/data/function-graphs";
+import { FunctionGraph } from "@/components/function-graph";
 import { KatexFormula } from "@/components/katex-formula";
 import { cn } from "@/lib/utils";
 
@@ -18,6 +20,26 @@ function ExampleSteps({ steps }: { steps: ExampleStep[] }) {
         </li>
       ))}
     </ol>
+  );
+}
+
+function BlockGraphs({
+  graph,
+  graphs,
+}: {
+  graph?: GraphPresetId;
+  graphs?: GraphPresetId[];
+}) {
+  const ids = graphs?.length ? graphs : graph ? [graph] : [];
+  if (!ids.length) return null;
+
+  return (
+    <div className={cn("fn-graph-grid", ids.length > 1 && "fn-graph-grid--multi")}>
+      {ids.map((id) => {
+        const preset = GRAPH_PRESETS[id];
+        return <FunctionGraph key={id} {...preset} />;
+      })}
+    </div>
   );
 }
 
@@ -70,6 +92,7 @@ export function FunctionsTheory() {
                 ))}
               </div>
             )}
+            <BlockGraphs graph={block.graph} graphs={block.graphs} />
             {block.steps && (
               <ol className="methods-steps">
                 {block.steps.map((step) => (

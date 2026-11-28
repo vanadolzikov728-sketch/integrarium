@@ -1,3 +1,5 @@
+import type { GraphPresetId } from "@/data/function-graphs";
+
 export type ExampleStep =
   | { kind: "text"; content: string }
   | { kind: "latex"; content: string };
@@ -7,6 +9,8 @@ export type FunctionBlock = {
   body?: string;
   latex?: string[];
   steps?: string[];
+  graph?: GraphPresetId;
+  graphs?: GraphPresetId[];
   example?: {
     prompt: string;
     steps: ExampleStep[];
@@ -324,6 +328,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
         title: "Прямая (линейная)",
         body: "График y=kx+b — прямая. Наклон k: угол с осью Ox; b — пересечение с Oy.",
         latex: ["y=kx+b", "y=2x-1\\quad(\\text{через }(0;-1)\\text{ и }(1;1))"],
+        graph: "linear",
         steps: [
           "Найти две точки (часто x=0 и y=0) и соединить прямой.",
           "При k>0 — возрастает; при k<0 — убывает; при k=0 — горизонталь y=b.",
@@ -337,6 +342,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "x_{v}=-\\dfrac{b}{2a},\\quad y_{v}=f(x_{v})",
           "y=x^{2}-2x-3\\;\\to\\;\\text{вершина }(1;-4),\\text{ нули }x=-1,\\,3",
         ],
+        graph: "parabola",
         steps: [
           "Найти вершину (x_v, y_v).",
           "Отметить нули (если есть) и точку (0;c).",
@@ -350,6 +356,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=x^{3}\\quad(\\text{перегиб в }0)",
           "y=x^{3}-3x\\quad(\\text{экстремумы в }\\pm 1)",
         ],
+        graph: "cubic",
         steps: [
           "Определить поведение на ±∞ по старшему члену.",
           "Найти нули f и критические точки f'=0.",
@@ -365,6 +372,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=\\dfrac{x}{x-2}\\;\\to\\;x=2,\\; y=1",
           "y=\\dfrac{x^{2}+1}{x-1}\\;\\to\\;\\text{вертикаль }x=1,\\text{ наклонная }y=x+1",
         ],
+        graphs: ["hyperbola", "rational"],
         steps: [
           "Пунктиром вертикальные асимптоты; отдельно — горизонтальные/наклонные.",
           "На каждом промежутке D(f) взять 1–2 контрольные точки.",
@@ -379,6 +387,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=\\sqrt{x},\\quad y=\\sqrt[3]{x}",
           "y=\\sqrt{x-1}\\;\\to\\;D(f)=[1;+\\infty),\\text{ старт в }(1;0)",
         ],
+        graphs: ["sqrt", "cbrt"],
         steps: [
           "Сначала нарисовать D(f) на оси Ox.",
           "Отметить конец области (часто касательная вертикальна у √).",
@@ -393,6 +402,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=\\log_{a}x\\ (a>1):\\ (1;0),\\ x=0\\text{ — вертик. асимптота}",
           "y=e^{-x^{2}}\\;\\to\\;\\text{«колокол», max в }0",
         ],
+        graphs: ["exp", "log", "gaussian"],
         steps: [
           "Показательная: точка (0;1), рост/убывание, прижатие к y=0.",
           "Логарифм: D(f)=(0;+∞), (1;0), вертикаль x=0.",
@@ -407,6 +417,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=\\cos x:\\ \\text{сдвиг sin на }\\pi/2\\text{ влево}",
           "y=\\mathrm{tg}\\,x:\\ \\text{разрывы }x=\\tfrac{\\pi}{2}+k\\pi",
         ],
+        graphs: ["sin", "tan"],
         steps: [
           "Отметить период и ключевые точки на одном периоде, затем повторить.",
           "Для sin(ωx+φ): период T=2π/|ω|, сдвиг по фазе.",
@@ -420,6 +431,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=|x|,\\quad y=|x-2|,\\quad y=|x^{2}-1|",
           "y=\\begin{cases}x^{2},&x<0\\\\2-x,&x\\ge 0\\end{cases}",
         ],
+        graphs: ["abs", "abs-quad", "piecewise"],
         steps: [
           "Найти, где f≥0 и f<0; на отрицательных участках отразить через Ox.",
           "У кусочной проверить стык в граничных точках (непрерывность).",
@@ -479,6 +491,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=f(x-a)\\quad\\text{сдвиг вправо на }a\\ (a>0)",
           "y=f(x+a)\\quad\\text{сдвиг влево на }a\\ (a>0)",
         ],
+        graph: "transform-shift",
         steps: [
           "Знак у «+a» снаружи двигает график по вертикали.",
           "Знак у «x±a» внутри — по горизонтали: y=f(x−a) вправо, y=f(x+a) влево.",
@@ -492,6 +505,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=f(kx)\\ (k>1)\\quad\\text{сжатие к Oy в }k\\text{ раз}",
           "y=f(kx)\\ (0<k<1)\\quad\\text{растяжение от Oy}",
         ],
+        graph: "transform-stretch",
         steps: [
           "Множитель снаружи меняет высоты точек (ординаты).",
           "Множитель внутри аргумента меняет «ширину» по оси Ox.",
@@ -505,6 +519,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=f(-x)\\quad\\text{отражение относительно оси }Oy",
           "y=-f(-x)\\quad\\text{поворот на }180^{\\circ}\\text{ вокруг начала}",
         ],
+        graph: "transform-reflect",
         steps: [
           "Минус снаружи переворачивает график вверх↔вниз.",
           "Минус внутри аргумента — влево↔вправо.",
@@ -517,6 +532,7 @@ export const FUNCTION_TOPICS: FunctionTopic[] = [
           "y=f(|x|)\\quad\\text{правая часть копируется влево (чётная картинка)}",
           "y=|f(|x|)|\\quad\\text{оба преобразования подряд}",
         ],
+        graph: "transform-abs",
         steps: [
           "Сначала нарисуйте y=f(x), затем примените модуль.",
           "У y=|f(x)| точки с f=0 остаются на Ox; «углы» часто появляются в нулях.",
