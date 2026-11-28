@@ -16,9 +16,40 @@ const manrope = Manrope({
 });
 
 export const metadata: Metadata = {
-  title: "Интеграрий — формулы, интегралы, пределы и функции",
+  metadataBase: new URL("https://www.myintegrarium.ru"),
+  title: {
+    default: "Интеграрий — формулы, интегралы, пределы и функции",
+    template: "%s · Интеграрий",
+  },
   description:
     "Тренажёр формул, методов интегрирования, пределов и исследования функций: теория и практика по вузовским сборникам.",
+  keywords: [
+    "Интеграрий",
+    "интегралы",
+    "пределы",
+    "производные",
+    "исследование функции",
+    "Демидович",
+    "тренажёр математики",
+    "методы интегрирования",
+  ],
+  authors: [{ name: "Integrarium" }],
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    url: "https://www.myintegrarium.ru/",
+    siteName: "Интеграрий",
+    title: "Интеграрий — формулы, интегралы, пределы и функции",
+    description:
+      "Тренажёр формул, методов интегрирования, пределов и исследования функций.",
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
