@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Brain, Sigma } from "lucide-react";
+import { Brain, MoveHorizontal, Sigma } from "lucide-react";
 import { Trainer } from "@/components/trainer";
 import { MethodsPanel } from "@/components/methods-panel";
+import { LimitsPanel } from "@/components/limits-panel";
 import { cn } from "@/lib/utils";
 
-type AppTab = "formulas" | "methods";
+type AppTab = "formulas" | "methods" | "limits";
 
 export function AppShell() {
   const [tab, setTab] = useState<AppTab>("formulas");
@@ -30,6 +31,14 @@ export function AppShell() {
           <Sigma className="size-4" />
           Методы вычисления интегралов
         </button>
+        <button
+          type="button"
+          className={cn("app-tab", tab === "limits" && "is-active")}
+          onClick={() => setTab("limits")}
+        >
+          <MoveHorizontal className="size-4" />
+          Пределы
+        </button>
       </nav>
 
       {tab === "formulas" ? (
@@ -39,11 +48,20 @@ export function AppShell() {
             Список сохраняется в браузере. Можно тренировать только промахи.
           </footer>
         </>
-      ) : (
+      ) : tab === "methods" ? (
         <>
           <MethodsPanel />
           <footer className="page-footer">
-            Теория — виды интегралов и методы 1–8; практика — задачи из вузовских сборников.
+            Теория — виды интегралов и методы 1–8; практика — задачи из вузовских
+            сборников.
+          </footer>
+        </>
+      ) : (
+        <>
+          <LimitsPanel />
+          <footer className="page-footer">
+            Теория — виды пределов и темы 1–8; практика — задачи из вузовских
+            сборников.
           </footer>
         </>
       )}
