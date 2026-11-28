@@ -61,13 +61,6 @@ export function LimitsTheory() {
           <section key={`${topic.id}-${i}`} className="methods-block">
             <h4 className="methods-block__title">{block.title}</h4>
             {block.body && <p className="methods-block__body">{block.body}</p>}
-            {block.steps && (
-              <ol className="methods-steps">
-                {block.steps.map((step) => (
-                  <li key={step}>{step}</li>
-                ))}
-              </ol>
-            )}
             {block.latex && (
               <div className="methods-latex-list">
                 {block.latex.map((line) => (
@@ -76,6 +69,13 @@ export function LimitsTheory() {
                   </div>
                 ))}
               </div>
+            )}
+            {block.steps && (
+              <ol className="methods-steps">
+                {block.steps.map((step) => (
+                  <li key={step}>{step}</li>
+                ))}
+              </ol>
             )}
             {block.example && (
               <div className="methods-example">

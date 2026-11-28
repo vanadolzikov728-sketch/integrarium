@@ -381,8 +381,7 @@
 
 .quiz-topic {
   font-size: 0.8rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+  letter-spacing: 0.02em;
   color: var(--ink-accent);
   font-weight: 600;
 }
