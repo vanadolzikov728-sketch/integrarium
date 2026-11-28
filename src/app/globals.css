@@ -962,12 +962,15 @@
   font-family: var(--font-sans), system-ui, sans-serif;
 }
 
-.fn-graph__legend,
 .fn-graph__point-label {
-  fill: var(--ink-muted);
-  font-size: 11px;
-  font-weight: 600;
+  fill: var(--ink);
+  font-size: 12px;
+  font-weight: 650;
   font-family: var(--font-sans), system-ui, sans-serif;
+  paint-order: stroke;
+  stroke: color-mix(in srgb, white 88%, var(--stage));
+  stroke-width: 3px;
+  stroke-linejoin: round;
 }
 
 .fn-graph__point {
@@ -976,10 +979,43 @@
   stroke-width: 1.2;
 }
 
+.fn-graph__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  padding: 0.15rem 0.35rem 0;
+}
+
+.fn-graph__legend-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 0.9rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+  font-weight: 600;
+}
+
+.fn-graph__legend-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.fn-graph__swatch {
+  width: 0.95rem;
+  height: 0.22rem;
+  border-radius: 999px;
+  border-width: 1.5px;
+  box-sizing: border-box;
+}
+
 .fn-graph__caption {
-  margin: 0.35rem 0.25rem 0;
+  margin: 0;
   text-align: center;
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   color: var(--ink-muted);
   font-weight: 600;
 }

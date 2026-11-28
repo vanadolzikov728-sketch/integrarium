@@ -64,10 +64,10 @@ function safe(fn: (x: number) => number): (x: number) => number | null {
 export const GRAPH_PRESETS: Record<GraphPresetId, Preset> = {
   linear: {
     caption: "y = 2x − 1",
-    xMin: -2.5,
-    xMax: 2.5,
-    yMin: -3,
-    yMax: 3,
+    xMin: -2.2,
+    xMax: 2.2,
+    yMin: -4,
+    yMax: 4,
     curves: [{ f: safe((x) => 2 * x - 1), label: "y = 2x − 1" }],
     points: [
       { x: 0, y: -1, label: "(0;−1)" },
@@ -89,10 +89,10 @@ export const GRAPH_PRESETS: Record<GraphPresetId, Preset> = {
   },
   cubic: {
     caption: "y = x³ − 3x",
-    xMin: -2.8,
-    xMax: 2.8,
-    yMin: -3.2,
-    yMax: 3.2,
+    xMin: -2.5,
+    xMax: 2.5,
+    yMin: -4,
+    yMax: 4,
     curves: [{ f: safe((x) => x * x * x - 3 * x), label: "y = x³ − 3x" }],
     points: [
       { x: -1, y: 2, label: "max" },
@@ -158,9 +158,9 @@ export const GRAPH_PRESETS: Record<GraphPresetId, Preset> = {
   exp: {
     caption: "y = eˣ",
     xMin: -3,
-    xMax: 2.2,
+    xMax: 1.8,
     yMin: -0.5,
-    yMax: 5,
+    yMax: 6,
     asymptotes: [{ kind: "h", y: 0 }],
     curves: [{ f: safe((x) => Math.exp(x)), label: "y = eˣ" }],
     points: [{ x: 0, y: 1, label: "(0;1)" }],

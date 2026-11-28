@@ -1,12 +1,9 @@
 "use client";
 
+import { useId } from "react";
 import type { GraphPreset } from "@/data/function-graphs";
 
 export type FunctionGraphProps = GraphPreset;
-
-function clamp(n: number, a: number, b: number) {
-  return Math.max(a, Math.min(b, n));
-}
 
 function buildPath(
   f: (x: number) => number | null,
@@ -20,25 +17,87 @@ function buildPath(
 ): string {
   const parts: string[] = [];
   let drawing = false;
-  const pad = (yMax - yMin) * 0.35;
+  let prev: { x: number; y: number } | null = null;
+
+  const inView = (y: number) => y >= yMin && y <= yMax;
+
+  const edgePoint = (
+    x0: number,
+    y0: number,
+    x1: number,
+    y1: number,
+  ): { x: number; y: number } | null => {
+    // Find intersection with horizontal plot edges between two samples.
+    const crossings: { x: number; y: number; t: number }[] = [];
+    for (const edge of [yMin, yMax]) {
+      if ((y0 - edge) * (y1 - edge) <= 0 && y0 !== y1) {
+        const t = (edge - y0) / (y1 - y0);
+        if (t >= 0 && t <= 1) {
+          crossings.push({ x: x0 + t * (x1 - x0), y: edge, t });
+        }
+      }
+    }
+    if (!crossings.length) return null;
+    crossings.sort((a, b) => a.t - b.t);
+    return crossings[0] ?? null;
+  };
 
   for (let i = 0; i <= samples; i++) {
     const x = xMin + ((xMax - xMin) * i) / samples;
     const y = f(x);
-    if (y === null || !Number.isFinite(y) || y < yMin - pad || y > yMax + pad) {
+    const valid = y !== null && Number.isFinite(y);
+
+    if (!valid || !inView(y as number)) {
+      if (drawing && prev && valid) {
+        const hit = edgePoint(prev.x, prev.y, x, y as number);
+        if (hit) {
+          parts.push(`L ${toX(hit.x).toFixed(2)} ${toY(hit.y).toFixed(2)}`);
+        }
+      }
       drawing = false;
+      prev = valid ? { x, y: y as number } : null;
       continue;
     }
+
     const px = toX(x);
-    const py = toY(clamp(y, yMin - pad * 0.15, yMax + pad * 0.15));
+    const py = toY(y as number);
+
     if (!drawing) {
-      parts.push(`M ${px.toFixed(2)} ${py.toFixed(2)}`);
+      if (prev && !inView(prev.y)) {
+        const hit = edgePoint(prev.x, prev.y, x, y as number);
+        if (hit) {
+          parts.push(`M ${toX(hit.x).toFixed(2)} ${toY(hit.y).toFixed(2)}`);
+          parts.push(`L ${px.toFixed(2)} ${py.toFixed(2)}`);
+        } else {
+          parts.push(`M ${px.toFixed(2)} ${py.toFixed(2)}`);
+        }
+      } else {
+        parts.push(`M ${px.toFixed(2)} ${py.toFixed(2)}`);
+      }
       drawing = true;
     } else {
       parts.push(`L ${px.toFixed(2)} ${py.toFixed(2)}`);
     }
+    prev = { x, y: y as number };
   }
   return parts.join(" ");
+}
+
+function labelOffset(
+  x: number,
+  y: number,
+  xMin: number,
+  xMax: number,
+  yMin: number,
+  yMax: number,
+): { dx: number; dy: number; anchor: "start" | "end" | "middle" } {
+  const nearRight = x > (xMin + xMax) / 2;
+  const nearTop = y > (yMin + yMax) / 2;
+  return {
+    dx: nearRight ? -8 : 8,
+    dy: nearTop ? 14 : -8,
+    anchor: nearRight ? "end" : "start",
+  };
 }
 
 export function FunctionGraph({
@@ -52,12 +111,13 @@ export function FunctionGraph({
   curves,
   asymptotes = [],
   points = [],
-  samples = 220,
+  samples = 280,
 }: FunctionGraphProps) {
+  const clipId = useId().replace(/:/g, "");
   const padL = 36;
   const padR = 18;
-  const padT = 16;
-  const padB = 28;
+  const padT = 14;
+  const padB = 26;
   const plotW = width - padL - padR;
   const plotH = height - padT - padB;
 
@@ -70,6 +130,7 @@ export function FunctionGraph({
   const showYAxis = xMin < 0 && xMax > 0;
 
   const colors = ["#0f6e56", "#b45309", "#1d4ed8", "#7c3aed"];
+  const legendItems = curves.filter((c) => c.label);
 
   return (
     <figure className="fn-graph">
@@ -79,6 +140,12 @@ export function FunctionGraph({
         role="img"
         aria-label={caption ?? "График функции"}
       >
+        <defs>
+          <clipPath id={clipId}>
+            <rect x={padL} y={padT} width={plotW} height={plotH} />
+          </clipPath>
+        </defs>
+
         <rect
           x={padL}
           y={padT}
@@ -87,7 +154,6 @@ export function FunctionGraph({
           className="fn-graph__plot"
         />
 
-        {/* grid */}
         {Array.from({ length: Math.floor(xMax - xMin) + 1 }, (_, i) => {
           const x = Math.ceil(xMin) + i;
           if (x > xMax) return null;
@@ -117,143 +183,156 @@ export function FunctionGraph({
           );
         })}
 
-        {asymptotes.map((a, i) => {
-          if (a.kind === "v") {
+        <g clipPath={`url(#${clipId})`}>
+          {asymptotes.map((a, i) => {
+            if (a.kind === "v") {
+              return (
+                <line
+                  key={`as-${i}`}
+                  x1={toX(a.x)}
+                  y1={padT}
+                  x2={toX(a.x)}
+                  y2={padT + plotH}
+                  className="fn-graph__asymptote"
+                />
+              );
+            }
+            if (a.kind === "h") {
+              return (
+                <line
+                  key={`as-${i}`}
+                  x1={padL}
+                  y1={toY(a.y)}
+                  x2={padL + plotW}
+                  y2={toY(a.y)}
+                  className="fn-graph__asymptote"
+                />
+              );
+            }
+            const y1 = a.k * xMin + a.b;
+            const y2 = a.k * xMax + a.b;
             return (
               <line
                 key={`as-${i}`}
-                x1={toX(a.x)}
-                y1={padT}
-                x2={toX(a.x)}
-                y2={padT + plotH}
+                x1={toX(xMin)}
+                y1={toY(y1)}
+                x2={toX(xMax)}
+                y2={toY(y2)}
                 className="fn-graph__asymptote"
               />
             );
-          }
-          if (a.kind === "h") {
-            return (
-              <line
-                key={`as-${i}`}
-                x1={padL}
-                y1={toY(a.y)}
-                x2={padL + plotW}
-                y2={toY(a.y)}
-                className="fn-graph__asymptote"
-              />
-            );
-          }
-          const y1 = a.k * xMin + a.b;
-          const y2 = a.k * xMax + a.b;
-          return (
+          })}
+
+          {showXAxis && (
             <line
-              key={`as-${i}`}
-              x1={toX(xMin)}
-              y1={toY(y1)}
-              x2={toX(xMax)}
-              y2={toY(y2)}
-              className="fn-graph__asymptote"
+              x1={padL}
+              y1={axisX}
+              x2={padL + plotW}
+              y2={axisX}
+              className="fn-graph__axis"
             />
-          );
-        })}
+          )}
+          {showYAxis && (
+            <line
+              x1={axisY}
+              y1={padT}
+              x2={axisY}
+              y2={padT + plotH}
+              className="fn-graph__axis"
+            />
+          )}
 
-        {showXAxis && (
-          <line
-            x1={padL}
-            y1={axisX}
-            x2={padL + plotW}
-            y2={axisX}
-            className="fn-graph__axis"
-          />
-        )}
-        {showYAxis && (
-          <line
-            x1={axisY}
-            y1={padT}
-            x2={axisY}
-            y2={padT + plotH}
-            className="fn-graph__axis"
-          />
-        )}
+          {curves.map((curve, i) => {
+            const d = buildPath(
+              curve.f,
+              xMin,
+              xMax,
+              yMin,
+              yMax,
+              toX,
+              toY,
+              samples,
+            );
+            if (!d) return null;
+            return (
+              <path
+                key={`c-${i}`}
+                d={d}
+                fill="none"
+                stroke={curve.color ?? colors[i % colors.length]}
+                strokeWidth={curve.width ?? 2.4}
+                strokeDasharray={curve.dash}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            );
+          })}
+        </g>
 
-        {/* axis arrows / labels */}
-        <text x={padL + plotW - 4} y={showXAxis ? axisX - 6 : padT + 12} className="fn-graph__axis-label">
+        <text
+          x={padL + plotW - 4}
+          y={showXAxis ? Math.min(axisX - 6, padT + plotH - 4) : padT + 12}
+          className="fn-graph__axis-label"
+        >
           x
         </text>
-        <text x={showYAxis ? axisY + 8 : padL + 8} y={padT + 12} className="fn-graph__axis-label">
+        <text
+          x={showYAxis ? axisY + 8 : padL + 8}
+          y={padT + 12}
+          className="fn-graph__axis-label"
+        >
           y
         </text>
 
-        {curves.map((curve, i) => {
-          const d = buildPath(
-            curve.f,
-            xMin,
-            xMax,
-            yMin,
-            yMax,
-            toX,
-            toY,
-            samples,
-          );
-          if (!d) return null;
+        {points.map((p, i) => {
+          const off = labelOffset(p.x, p.y, xMin, xMax, yMin, yMax);
           return (
-            <path
-              key={`c-${i}`}
-              d={d}
-              fill="none"
-              stroke={curve.color ?? colors[i % colors.length]}
-              strokeWidth={curve.width ?? 2.4}
-              strokeDasharray={curve.dash}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+            <g key={`p-${i}`}>
+              <circle
+                cx={toX(p.x)}
+                cy={toY(p.y)}
+                r={3.5}
+                className="fn-graph__point"
+              />
+              {p.label && (
+                <text
+                  x={toX(p.x) + off.dx}
+                  y={toY(p.y) + off.dy}
+                  textAnchor={off.anchor}
+                  className="fn-graph__point-label"
+                >
+                  {p.label}
+                </text>
+              )}
+            </g>
           );
         })}
-
-        {points.map((p, i) => (
-          <g key={`p-${i}`}>
-            <circle
-              cx={toX(p.x)}
-              cy={toY(p.y)}
-              r={3.5}
-              className="fn-graph__point"
-            />
-            {p.label && (
-              <text
-                x={toX(p.x) + 6}
-                y={toY(p.y) - 6}
-                className="fn-graph__point-label"
-              >
-                {p.label}
-              </text>
-            )}
-          </g>
-        ))}
-
-        {/* legend */}
-        {curves.some((c) => c.label) && (
-          <g>
-            {curves
-              .filter((c) => c.label)
-              .map((c, i) => (
-                <g key={`leg-${i}`} transform={`translate(${padL + 8}, ${padT + 14 + i * 16})`}>
-                  <line
-                    x1={0}
-                    y1={0}
-                    x2={16}
-                    y2={0}
-                    stroke={c.color ?? colors[i % colors.length]}
-                    strokeWidth={2.2}
-                    strokeDasharray={c.dash}
-                  />
-                  <text x={22} y={4} className="fn-graph__legend">
-                    {c.label}
-                  </text>
-                </g>
-              ))}
-          </g>
-        )}
       </svg>
-      {caption && <figcaption className="fn-graph__caption">{caption}</figcaption>}
+
+      {(legendItems.length > 0 || caption) && (
+        <div className="fn-graph__meta">
+          {legendItems.length > 0 && (
+            <ul className="fn-graph__legend-list">
+              {legendItems.map((c, i) => (
+                <li key={`${c.label}-${i}`}>
+                  <span
+                    className="fn-graph__swatch"
+                    style={{
+                      background: c.dash
+                        ? "transparent"
+                        : (c.color ?? colors[i % colors.length]),
+                      borderColor: c.color ?? colors[i % colors.length],
+                      borderStyle: c.dash ? "dashed" : "solid",
+                    }}
+                  />
+                  {c.label}
+                </li>
+              ))}
+            </ul>
+          )}
+          {caption && <figcaption className="fn-graph__caption">{caption}</figcaption>}
+        </div>
+      )}
     </figure>
   );
 }
