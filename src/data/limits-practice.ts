@@ -1011,7 +1011,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm35",
     difficulty: "medium",
-    source: "Демидович, (n!)^(1/n)/n hint skip - use simple",
+    source: "Демидович, рациональная последовательность",
     methodHint: "Последовательность",
     prompt: "\\lim_{n\\to\\infty}\\dfrac{5n-1}{2n+7}",
     answer: "\\dfrac{5}{2}",
@@ -1051,7 +1051,7 @@ export const LIMIT_PRACTICE_PROBLEMS: LimitPracticeProblem[] = [
   {
     id: "lm38",
     difficulty: "medium",
-    source: "Демидович, (cos x −1 + x²/2)/x⁴ hint skip",
+    source: "Демидович, tg x / sin 2x",
     methodHint: "Эквивалентности",
     prompt: "\\lim_{x\\to 0}\\dfrac{\\operatorname{tg} x}{\\sin 2x}",
     answer: "\\dfrac{1}{2}",
