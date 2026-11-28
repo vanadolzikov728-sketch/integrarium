@@ -49,7 +49,7 @@ export function Trainer() {
   const [ready, setReady] = useState(false);
   const [memoryIds, setMemoryIds] = useState<string[]>([]);
   const [stats, setStats] = useState<Stats>({ correct: 0, wrong: 0 });
-  const [prefs, setPrefs] = useState<StudyPrefs>(defaultStudyPrefs);
+  const [prefs, setPrefs] = useState<StudyPrefs>(() => defaultStudyPrefs());
   const [mode, setMode] = useState<FilterMode>("all");
   const [current, setCurrent] = useState<Formula | null>(null);
   const [choices, setChoices] = useState<string[]>([]);

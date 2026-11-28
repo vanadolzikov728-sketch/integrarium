@@ -94,7 +94,8 @@ export function pickNext(
 }
 
 function matchesPrefs(formula: Formula, prefs: StudyPrefs): boolean {
-  return Boolean(prefs.kinds[formula.kind] && prefs.topics[formula.topic]);
+  const safe = normalizeStudyPrefs(prefs);
+  return Boolean(safe.kinds[formula.kind] && safe.topics[formula.topic]);
 }
 
 export function filterFormulas(
