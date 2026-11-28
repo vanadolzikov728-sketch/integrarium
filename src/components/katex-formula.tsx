@@ -29,7 +29,7 @@ export function KatexFormula({
 
   return (
     <span
-      className={cn("katex-host inline-block max-w-full overflow-x-auto", className)}
+      className={cn("katex-host inline-block max-w-full", className)}
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );

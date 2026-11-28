@@ -564,6 +564,11 @@
   padding-bottom: 1rem;
 }
 
+.katex-host {
+  line-height: normal;
+  vertical-align: middle;
+}
+
 .katex-host .katex {
   font-size: 1.05em;
 }
