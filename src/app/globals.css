@@ -666,7 +666,30 @@
   text-align: center;
   font-size: 0.88rem;
   color: var(--ink-muted);
-  padding-bottom: 1rem;
+  padding-bottom: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.page-footer__note,
+.page-footer__contact {
+  margin: 0;
+}
+
+.page-footer__contact a {
+  color: var(--ink-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  font-weight: 600;
+}
+
+.page-footer__contact a:hover {
+  color: var(--ink);
+}
+
+.page-footer__tg {
+  color: var(--ink-muted);
 }
 
 .katex-host {

@@ -10,6 +10,16 @@ import { cn } from "@/lib/utils";
 
 type AppTab = "formulas" | "methods" | "limits" | "functions";
 
+const FOOTER_NOTE: Record<AppTab, string> = {
+  formulas: "Список сохраняется в браузере. Можно тренировать только промахи.",
+  methods:
+    "Теория — виды интегралов и методы 1–8; практика — задачи из вузовских сборников.",
+  limits:
+    "Теория — виды пределов и темы 1–8; практика — задачи из вузовских сборников.",
+  functions:
+    "Теория — полное исследование функции; практика — задачи из вузовских сборников.",
+};
+
 export function AppShell() {
   const [tab, setTab] = useState<AppTab>("formulas");
 
@@ -51,37 +61,28 @@ export function AppShell() {
       </nav>
 
       {tab === "formulas" ? (
-        <>
-          <Trainer />
-          <footer className="page-footer">
-            Список сохраняется в браузере. Можно тренировать только промахи.
-          </footer>
-        </>
+        <Trainer />
       ) : tab === "methods" ? (
-        <>
-          <MethodsPanel />
-          <footer className="page-footer">
-            Теория — виды интегралов и методы 1–8; практика — задачи из вузовских
-            сборников.
-          </footer>
-        </>
+        <MethodsPanel />
       ) : tab === "limits" ? (
-        <>
-          <LimitsPanel />
-          <footer className="page-footer">
-            Теория — виды пределов и темы 1–8; практика — задачи из вузовских
-            сборников.
-          </footer>
-        </>
+        <LimitsPanel />
       ) : (
-        <>
-          <FunctionsPanel />
-          <footer className="page-footer">
-            Теория — полное исследование функции; практика — задачи из вузовских
-            сборников.
-          </footer>
-        </>
+        <FunctionsPanel />
       )}
+
+      <footer className="page-footer">
+        <p className="page-footer__note">{FOOTER_NOTE[tab]}</p>
+        <p className="page-footer__contact">
+          <a
+            href="https://t.me/godisnowhere3"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Сообщить об ошибке или предложить идею
+          </a>
+          <span className="page-footer__tg"> — tg @godisnowhere3</span>
+        </p>
+      </footer>
     </div>
   );
 }
