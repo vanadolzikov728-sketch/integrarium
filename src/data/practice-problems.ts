@@ -204,7 +204,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "e15",
     difficulty: "easy",
-    source: "Демидович, e^{ax}",
+    source: "Демидович, eᵃˣ",
     methodHint: "Метод 1",
     prompt: "\\int e^{3x}\\,dx",
     answer: "\\dfrac{1}{3}e^{3x}+C",
@@ -399,14 +399,14 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "e30",
     difficulty: "easy",
-    source: "Демидович, e^{ax+b}",
+    source: "Демидович, eᵃˣ⁺ᵇ",
     methodHint: "Метод 1",
     prompt: "\\int e^{2x+1}\\,dx",
     answer: "\\dfrac{1}{2}e^{2x+1}+C",
     distractors: [
       "2e^{2x+1}+C",
       "e^{2x+1}+C",
-      "\\dfrac{1}{2}e^{2x}+C",
+      "\\dfrac{1}{2}e²ˣ+C",
     ],
   },
   {
@@ -584,11 +584,11 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
     source: "Демидович, подстановка",
     methodHint: "Метод 1",
     prompt: "\\int \\dfrac{x}{x^{2}+1}\\,dx",
-    answer: "\\dfrac{1}{2}\\ln(x^{2}+1)+C",
+    answer: "\\dfrac{1}{2}\\ln(x²+1)+C",
     distractors: [
       "\\operatorname{arctg} x+C",
-      "\\ln(x^{2}+1)+C",
-      "\\dfrac{x^{2}}{2(x^{2}+1)}+C",
+      "\\ln(x²+1)+C",
+      "\\dfrac{x^{2}}{2(x²+1)}+C",
     ],
   },
   {
@@ -1123,12 +1123,12 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
     difficulty: "hard",
     source: "Демидович, циклический интеграл",
     methodHint: "Метод 2, III тип",
-    prompt: "\\int e^{2x}\\sin 5x\\,dx",
-    answer: "\\dfrac{e^{2x}}{29}(2\\sin 5x-5\\cos 5x)+C",
+    prompt: "\\int e²ˣ\\sin 5x\\,dx",
+    answer: "\\dfrac{e²ˣ}{29}(2\\sin 5x-5\\cos 5x)+C",
     distractors: [
-      "\\dfrac{e^{2x}}{29}(2\\sin 5x+5\\cos 5x)+C",
-      "e^{2x}\\sin 5x+C",
-      "-\\dfrac{1}{5}e^{2x}\\cos 5x+C",
+      "\\dfrac{e²ˣ}{29}(2\\sin 5x+5\\cos 5x)+C",
+      "e²ˣ\\sin 5x+C",
+      "-\\dfrac{1}{5}e²ˣ\\cos 5x+C",
     ],
   },
   {
@@ -1253,12 +1253,12 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h11",
     difficulty: "hard",
-    source: "Демидович, √(x^{2}+a^{2})",
+    source: "Демидович, √(x²+a²)",
     methodHint: "Метод 7",
     prompt: "\\int \\sqrt{x^{2}+1}\\,dx",
     answer: "\\dfrac{x}{2}\\sqrt{x^{2}+1}+\\dfrac{1}{2}\\ln|x+\\sqrt{x^{2}+1}|+C",
     distractors: [
-      "\\dfrac{(x^{2}+1)^{3/2}}{3}+C",
+      "\\dfrac{(x²+1)^{3/2}}{3}+C",
       "x\\sqrt{x^{2}+1}+C",
       "\\ln|x+\\sqrt{x^{2}+1}|+C",
     ],
@@ -1331,14 +1331,14 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h17",
     difficulty: "hard",
-    source: "Демидович, дробь (x+1)(x^{2}+1)",
+    source: "Демидович, дробь (x+1)(x²+1)",
     methodHint: "Метод 4",
-    prompt: "\\int \\dfrac{dx}{(x+1)(x^{2}+1)}",
+    prompt: "\\int \\dfrac{dx}{(x+1)(x²+1)}",
     answer: "\\dfrac{1}{2}\\ln\\dfrac{(x+1)^{2}}{x^{2}+1}+\\dfrac{1}{2}\\operatorname{arctg} x+C",
     distractors: [
       "\\ln|x+1|+\\operatorname{arctg} x+C",
       "\\dfrac{1}{2}\\ln|x^{2}+1|+C",
-      "\\ln|(x+1)(x^{2}+1)|+C",
+      "\\ln|(x+1)(x²+1)|+C",
     ],
   },
   {
@@ -1409,14 +1409,14 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h23",
     difficulty: "hard",
-    source: "Демидович, e^{-x} cos 3x",
+    source: "Демидович, e⁻ˣ cos 3x",
     methodHint: "Метод 2, III тип",
-    prompt: "\\int e^{-x}\\cos 3x\\,dx",
-    answer: "\\dfrac{e^{-x}}{10}(-\\cos 3x+3\\sin 3x)+C",
+    prompt: "\\int e⁻ˣ\\cos 3x\\,dx",
+    answer: "\\dfrac{e⁻ˣ}{10}(-\\cos 3x+3\\sin 3x)+C",
     distractors: [
-      "\\dfrac{e^{-x}}{10}(-\\cos 3x-3\\sin 3x)+C",
-      "e^{-x}\\cos 3x+C",
-      "\\dfrac{1}{3}e^{-x}\\sin 3x+C",
+      "\\dfrac{e⁻ˣ}{10}(-\\cos 3x-3\\sin 3x)+C",
+      "e⁻ˣ\\cos 3x+C",
+      "\\dfrac{1}{3}e⁻ˣ\\sin 3x+C",
     ],
   },
   {
@@ -1475,7 +1475,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h28",
     difficulty: "hard",
-    source: "Берман / Демидович, √(x^{2}−a^{2})",
+    source: "Берман / Демидович, √(x²−a²)",
     methodHint: "Метод 7",
     prompt: "\\int \\sqrt{x^{2}-1}\\,dx",
     answer: "\\dfrac{x}{2}\\sqrt{x^{2}-1}-\\dfrac{1}{2}\\ln|x+\\sqrt{x^{2}-1}|+C",
@@ -1501,12 +1501,12 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h30",
     difficulty: "hard",
-    source: "Демидович, 1/(x^{2}(x+1))",
+    source: "Демидович, 1/(x²(x+1))",
     methodHint: "Метод 4",
-    prompt: "\\int \\dfrac{dx}{x^{2}(x+1)}",
+    prompt: "\\int \\dfrac{dx}{x²(x+1)}",
     answer: "-\\dfrac{1}{x}-\\ln|x|+\\ln|x+1|+C",
     distractors: [
-      "\\ln|x^{2}(x+1)|+C",
+      "\\ln|x²(x+1)|+C",
       "-\\dfrac{1}{x}+\\ln|x+1|+C",
       "\\dfrac{1}{x}+\\ln|x+1|+C",
     ],
@@ -1527,14 +1527,14 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h32",
     difficulty: "hard",
-    source: "Демидович, e^{2x} cos 3x",
+    source: "Демидович, e²ˣ cos 3x",
     methodHint: "Метод 2, III тип",
-    prompt: "\\int e^{2x}\\cos 3x\\,dx",
-    answer: "\\dfrac{e^{2x}}{13}(2\\cos 3x+3\\sin 3x)+C",
+    prompt: "\\int e²ˣ\\cos 3x\\,dx",
+    answer: "\\dfrac{e²ˣ}{13}(2\\cos 3x+3\\sin 3x)+C",
     distractors: [
-      "\\dfrac{e^{2x}}{13}(2\\cos 3x-3\\sin 3x)+C",
-      "e^{2x}\\cos 3x+C",
-      "\\dfrac{1}{3}e^{2x}\\sin 3x+C",
+      "\\dfrac{e²ˣ}{13}(2\\cos 3x-3\\sin 3x)+C",
+      "e²ˣ\\cos 3x+C",
+      "\\dfrac{1}{3}e²ˣ\\sin 3x+C",
     ],
   },
   {
@@ -1553,7 +1553,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h34",
     difficulty: "hard",
-    source: "Демидович, sin^{2}x cos^{2}x",
+    source: "Демидович, sin²x cos²x",
     methodHint: "Метод 6",
     prompt: "\\int \\sin^{2}x\\cos^{2}x\\,dx",
     answer: "\\dfrac{x}{8}-\\dfrac{\\sin 4x}{32}+C",
@@ -1579,7 +1579,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h36",
     difficulty: "hard",
-    source: "Демидович, ln^{2} x",
+    source: "Демидович, ln² x",
     methodHint: "Метод 2",
     prompt: "\\int \\ln^{2}x\\,dx",
     answer: "x\\ln^{2}x-2x\\ln x+2x+C",
@@ -1592,7 +1592,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h37",
     difficulty: "hard",
-    source: "Демидович, 1/(sin^{2}x cos^{2}x)",
+    source: "Демидович, 1/(sin²x cos²x)",
     methodHint: "Метод 1",
     prompt: "\\int \\dfrac{dx}{\\sin^{2}x\\cos^{2}x}",
     answer: "\\operatorname{tg} x-\\operatorname{ctg} x+C",
@@ -1605,7 +1605,7 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h38",
     difficulty: "hard",
-    source: "Пискунов / Демидович, √(2x−x^{2})",
+    source: "Пискунов / Демидович, √(2x−x²)",
     methodHint: "Метод 7",
     prompt: "\\int \\sqrt{2x-x^{2}}\\,dx",
     answer: "\\dfrac{x-1}{2}\\sqrt{2x-x^{2}}+\\dfrac{1}{2}\\arcsin(x-1)+C",
@@ -1644,14 +1644,14 @@ export const PRACTICE_PROBLEMS: PracticeProblem[] = [
   {
     id: "h41",
     difficulty: "hard",
-    source: "Демидович, 1/(x^{2}+1)^{2}",
+    source: "Демидович, 1/(x²+1)²",
     methodHint: "Метод 2 / подстановка",
-    prompt: "\\int \\dfrac{dx}{(x^{2}+1)^{2}}",
+    prompt: "\\int \\dfrac{dx}{(x²+1)^{2}}",
     answer: "\\dfrac{1}{2}\\left(\\operatorname{arctg} x+\\dfrac{x}{x^{2}+1}\\right)+C",
     distractors: [
       "\\operatorname{arctg} x+C",
       "-\\dfrac{1}{x^{2}+1}+C",
-      "\\dfrac{x}{2(x^{2}+1)}+C",
+      "\\dfrac{x}{2(x²+1)}+C",
     ],
   },
   {
