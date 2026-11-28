@@ -99,8 +99,10 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
       },
       {
         title: "I тип",
-        body: "∫ Pₙ(x)·f(ax) dx, где f ∈ {e^{ax}, a^{ax}, sin ax, cos ax}. Берут u = Pₙ(x), dv — остальное.",
+        body: "Многочлен берут за u, а экспоненту или тригонометрию — за dv.",
         latex: [
+          "\\int P_{n}(x)\\cdot f(ax)\\,dx,\\quad f\\in\\{e^{ax},\\,a^{ax},\\,\\sin ax,\\,\\cos ax\\}",
+          "u=P_{n}(x),\\quad dv=f(ax)\\,dx",
           "\\int (x^{2}+1)\\sin 5x\\,dx:\\quad u=x^{2}+1,\\; dv=\\sin 5x\\,dx",
           "\\int x e^{7x}\\,dx:\\quad u=x,\\; dv=e^{7x}\\,dx",
         ],
@@ -133,7 +135,11 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
       },
       {
         title: "II тип",
-        body: "∫ Pₙ(x)·{ln x, arcsin x, arccos x, arctg x, arcctg x} dx. В качестве u берут трансцендентную функцию, dv = Pₙ(x) dx (иногда Pₙ = 1).",
+        body: "В качестве u берут трансцендентную функцию, а dv — многочлен (иногда просто dx).",
+        latex: [
+          "\\int P_{n}(x)\\cdot \\{\\ln x,\\,\\arcsin x,\\,\\arccos x,\\,\\operatorname{arctg} x,\\,\\operatorname{arcctg} x\\}\\,dx",
+          "u=\\text{трансц. функция},\\quad dv=P_{n}(x)\\,dx",
+        ],
         example: {
           prompt: "\\int \\ln x\\,dx",
           steps: [
@@ -164,22 +170,60 @@ export const INTEGRATION_METHODS: IntegrationMethod[] = [
           steps: [
             {
               kind: "text",
-              content:
-                "Дважды по частям → исходный интеграл снова появляется.",
+              content: "Обозначим интеграл через I. Первый раз по частям:",
             },
             {
               kind: "latex",
               content:
-                "\\dfrac{29}{25}I = -\\dfrac{1}{5}e^{2x}\\cos 5x + \\dfrac{2}{25}e^{2x}\\sin 5x",
+                "u=e^{2x},\\; du=2e^{2x}\\,dx;\\quad dv=\\sin 5x\\,dx,\\; v=-\\dfrac{1}{5}\\cos 5x",
             },
             {
               kind: "latex",
               content:
-                "I = \\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x - 5\\cos 5x\\bigr) + C",
+                "I=-\\dfrac{1}{5}e^{2x}\\cos 5x+\\dfrac{2}{5}\\int e^{2x}\\cos 5x\\,dx",
+            },
+            {
+              kind: "text",
+              content: "Второй раз по частям для оставшегося интеграла:",
+            },
+            {
+              kind: "latex",
+              content:
+                "u=e^{2x},\\; du=2e^{2x}\\,dx;\\quad dv=\\cos 5x\\,dx,\\; v=\\dfrac{1}{5}\\sin 5x",
+            },
+            {
+              kind: "latex",
+              content:
+                "\\int e^{2x}\\cos 5x\\,dx=\\dfrac{1}{5}e^{2x}\\sin 5x-\\dfrac{2}{5}\\int e^{2x}\\sin 5x\\,dx",
+            },
+            {
+              kind: "text",
+              content:
+                "Подставляем обратно: исходный интеграл снова появляется.",
+            },
+            {
+              kind: "latex",
+              content:
+                "I=-\\dfrac{1}{5}e^{2x}\\cos 5x+\\dfrac{2}{5}\\Bigl(\\dfrac{1}{5}e^{2x}\\sin 5x-\\dfrac{2}{5}I\\Bigr)",
+            },
+            {
+              kind: "latex",
+              content:
+                "I=-\\dfrac{1}{5}e^{2x}\\cos 5x+\\dfrac{2}{25}e^{2x}\\sin 5x-\\dfrac{4}{25}I",
+            },
+            {
+              kind: "latex",
+              content:
+                "\\dfrac{29}{25}I=-\\dfrac{1}{5}e^{2x}\\cos 5x+\\dfrac{2}{25}e^{2x}\\sin 5x",
+            },
+            {
+              kind: "latex",
+              content:
+                "I=\\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x-5\\cos 5x\\bigr)+C",
             },
           ],
           answer:
-            "\\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x - 5\\cos 5x\\bigr) + C",
+            "\\dfrac{e^{2x}}{29}\\bigl(2\\sin 5x-5\\cos 5x\\bigr)+C",
         },
       },
     ],
