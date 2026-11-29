@@ -35,8 +35,8 @@ export function MemoryPanel({
           )}
         </div>
         <p className="memory-panel__hint">
-          Сюда попадают формулы, которые вы не угадали. Повторяйте их, пока не
-          запомнятся.
+          Сюда попадают формулы, которые вы не угадали. Два верных ответа подряд
+          — и формула сама уходит из списка.
         </p>
         {items.length > 0 && (
           <div className="memory-panel__actions">

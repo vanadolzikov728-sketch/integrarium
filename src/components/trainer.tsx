@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, HelpCircle, RefreshCw, RotateCcw, X } from "lucide-react";
-import type { Formula } from "@/data/formulas";
+import { getFormulaById, type Formula } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { MemoryPanel } from "@/components/memory-panel";
 import { StudyPicker } from "@/components/study-picker";
@@ -72,7 +72,11 @@ export function Trainer() {
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>("idle");
   const [memoryNote, setMemoryNote] = useState<MemoryNote>(null);
+  /** After 1st correct on a memory-list card, force the same card once more. */
+  const [repeatId, setRepeatId] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
+  const memoryStreaksRef = useRef<MemoryStreaks>({});
+  const memoryIdsRef = useRef<string[]>([]);
 
   const pool = useMemo(
     () => filterFormulas(mode, memoryIds, prefs),
@@ -90,8 +94,11 @@ export function Trainer() {
     const mem = loadMemory();
     const st = loadStats();
     const study = loadStudyPrefs();
+    const streaks = loadMemoryStreaks();
     setMemoryIds(mem);
-    setMemoryStreaks(loadMemoryStreaks());
+    memoryIdsRef.current = mem;
+    setMemoryStreaks(streaks);
+    memoryStreaksRef.current = streaks;
     setStats(st);
     setPrefs(study);
 
@@ -113,11 +120,13 @@ export function Trainer() {
   }, []);
 
   function persistMemory(ids: string[]) {
+    memoryIdsRef.current = ids;
     setMemoryIds(ids);
     saveMemory(ids);
   }
 
   function persistMemoryStreaks(next: MemoryStreaks) {
+    memoryStreaksRef.current = next;
     setMemoryStreaks(next);
     saveMemoryStreaks(next);
   }
@@ -132,7 +141,11 @@ export function Trainer() {
     saveExamState(next);
   }
 
-  function clearMemoryEntry(id: string, ids = memoryIds, streaks = memoryStreaks) {
+  function clearMemoryEntry(
+    id: string,
+    ids = memoryIdsRef.current,
+    streaks = memoryStreaksRef.current,
+  ) {
     const nextIds = ids.filter((x) => x !== id);
     const nextStreaks = { ...streaks };
     delete nextStreaks[id];
@@ -141,14 +154,23 @@ export function Trainer() {
     return nextIds;
   }
 
+  function showFormula(formula: Formula | null) {
+    setCurrent(formula);
+    setChoices(formula ? buildChoices(formula) : []);
+    setSelected(null);
+    setFeedback("idle");
+    setMemoryNote(null);
+  }
+
   function loadQuestion(
     nextMode: FilterMode = mode,
-    mem = memoryIds,
+    mem = memoryIdsRef.current,
     nextPrefs = prefs,
     examState = exam,
     exclude?: string,
     advanceId?: string,
   ) {
+    setRepeatId(null);
     const nextPool = filterFormulas(nextMode, mem, nextPrefs);
     let nextExam = syncExamState(examState, nextPool, nextMode);
     if (advanceId) {
@@ -156,11 +178,7 @@ export function Trainer() {
     }
     const picked = pickNextExam(nextPool, nextExam, mem, exclude);
     persistExam(picked.exam);
-    setCurrent(picked.formula);
-    setChoices(picked.formula ? buildChoices(picked.formula) : []);
-    setSelected(null);
-    setFeedback("idle");
-    setMemoryNote(null);
+    showFormula(picked.formula);
   }
 
   function handleFilter(nextMode: FilterMode) {
@@ -194,7 +212,7 @@ export function Trainer() {
 
     setSelected(choice);
     const isCorrect = choice === current.answer;
-    const inMemory = memoryIds.includes(current.id);
+    const inMemory = memoryIdsRef.current.includes(current.id);
 
     if (isCorrect) {
       setFeedback("correct");
@@ -203,29 +221,38 @@ export function Trainer() {
 
       if (inMemory) {
         const result = registerMemoryAnswer(
-          memoryStreaks,
+          memoryStreaksRef.current,
           current.id,
           true,
         );
+        persistMemoryStreaks(result.streaks);
         if (result.cleared) {
-          clearMemoryEntry(current.id, memoryIds, result.streaks);
+          clearMemoryEntry(current.id, memoryIdsRef.current, result.streaks);
+          setRepeatId(null);
           setMemoryNote("cleared");
         } else {
-          persistMemoryStreaks(result.streaks);
+          // Same card again on «Дальше» — two correct in a row.
+          setRepeatId(current.id);
           setMemoryNote("progress");
         }
       } else {
+        setRepeatId(null);
         setMemoryNote(null);
       }
     } else {
       setFeedback("wrong");
       setStreak(0);
       persistStats({ ...stats, wrong: stats.wrong + 1 });
-      const result = registerMemoryAnswer(memoryStreaks, current.id, false);
+      const result = registerMemoryAnswer(
+        memoryStreaksRef.current,
+        current.id,
+        false,
+      );
       persistMemoryStreaks(result.streaks);
       if (!inMemory) {
-        persistMemory([...memoryIds, current.id]);
+        persistMemory([...memoryIdsRef.current, current.id]);
       }
+      setRepeatId(null);
       setMemoryNote(null);
     }
   }
@@ -236,22 +263,46 @@ export function Trainer() {
     setSelected(null);
     setStreak(0);
     persistStats({ ...stats, wrong: stats.wrong + 1 });
-    const result = registerMemoryAnswer(memoryStreaks, current.id, false);
+    const result = registerMemoryAnswer(
+      memoryStreaksRef.current,
+      current.id,
+      false,
+    );
     persistMemoryStreaks(result.streaks);
-    if (!memoryIds.includes(current.id)) {
-      persistMemory([...memoryIds, current.id]);
+    if (!memoryIdsRef.current.includes(current.id)) {
+      persistMemory([...memoryIdsRef.current, current.id]);
     }
+    setRepeatId(null);
     setMemoryNote(null);
   }
 
   function handleMarkKnown() {
     if (!current) return;
+    setRepeatId(null);
     const nextMem = clearMemoryEntry(current.id);
     loadQuestion(mode, nextMem, prefs, exam, current.id, current.id);
   }
 
   function handleNext() {
-    loadQuestion(mode, memoryIds, prefs, exam, current?.id, current?.id);
+    // Memory-list card: after the 1st correct, show the same formula again.
+    if (repeatId && current?.id === repeatId) {
+      const again =
+        getFormulaById(repeatId) ??
+        filterFormulas(mode, memoryIdsRef.current, prefs).find(
+          (f) => f.id === repeatId,
+        ) ??
+        current;
+      showFormula(again);
+      return;
+    }
+    loadQuestion(
+      mode,
+      memoryIdsRef.current,
+      prefs,
+      exam,
+      current?.id,
+      current?.id,
+    );
   }
 
   if (!ready) {
@@ -435,8 +486,8 @@ export function Trainer() {
                       )}
                       {memoryNote === "progress" && (
                         <p className="feedback-answer">
-                          Ещё {MEMORY_CLEAR_STREAK - 1} верный ответ подряд —
-                          и формула уйдёт из списка.
+                          Отлично. Сейчас тот же вопрос ещё раз — ответьте верно,
+                          и он исчезнет из списка ({MEMORY_CLEAR_STREAK} подряд).
                         </p>
                       )}
                     </>
