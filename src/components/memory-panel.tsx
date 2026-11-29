@@ -4,9 +4,14 @@ import { BookMarked, X } from "lucide-react";
 import { getFormulaById, kindLabelSingular } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { Button } from "@/components/ui/button";
+import {
+  MEMORY_CLEAR_STREAK,
+  type MemoryStreaks,
+} from "@/lib/quiz";
 
 type MemoryPanelProps = {
   ids: string[];
+  streaks?: MemoryStreaks;
   onRemove: (id: string) => void;
   onClear: () => void;
   onPractice: () => void;
@@ -14,6 +19,7 @@ type MemoryPanelProps = {
 
 export function MemoryPanel({
   ids,
+  streaks = {},
   onRemove,
   onClear,
   onPractice,
@@ -35,8 +41,8 @@ export function MemoryPanel({
           )}
         </div>
         <p className="memory-panel__hint">
-          Сюда попадают формулы, которые вы не угадали. Два верных ответа подряд
-          — и формула сама уходит из списка.
+          Сюда попадают формулы, которые вы не угадали. Вопросы идут вперемешку:
+          два верных ответа подряд по одной формуле — и она уходит из списка.
         </p>
         {items.length > 0 && (
           <div className="memory-panel__actions">
@@ -75,6 +81,9 @@ export function MemoryPanel({
                   {kindLabelSingular(formula.kind)}
                   {" · "}
                   {formula.topic}
+                </span>
+                <span className="memory-streak" title="Верных подряд">
+                  {(streaks[formula.id] ?? 0)}/{MEMORY_CLEAR_STREAK}
                 </span>
                 <Button
                   type="button"

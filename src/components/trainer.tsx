@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, HelpCircle, RefreshCw, RotateCcw, X } from "lucide-react";
-import { getFormulaById, type Formula } from "@/data/formulas";
+import type { Formula } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { MemoryPanel } from "@/components/memory-panel";
 import { StudyPicker } from "@/components/study-picker";
@@ -72,8 +72,6 @@ export function Trainer() {
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>("idle");
   const [memoryNote, setMemoryNote] = useState<MemoryNote>(null);
-  /** After 1st correct on a memory-list card, force the same card once more. */
-  const [repeatId, setRepeatId] = useState<string | null>(null);
   const [streak, setStreak] = useState(0);
   const memoryStreaksRef = useRef<MemoryStreaks>({});
   const memoryIdsRef = useRef<string[]>([]);
@@ -170,7 +168,6 @@ export function Trainer() {
     exclude?: string,
     advanceId?: string,
   ) {
-    setRepeatId(null);
     const nextPool = filterFormulas(nextMode, mem, nextPrefs);
     let nextExam = syncExamState(examState, nextPool, nextMode);
     if (advanceId) {
@@ -225,18 +222,14 @@ export function Trainer() {
           current.id,
           true,
         );
-        persistMemoryStreaks(result.streaks);
         if (result.cleared) {
           clearMemoryEntry(current.id, memoryIdsRef.current, result.streaks);
-          setRepeatId(null);
           setMemoryNote("cleared");
         } else {
-          // Same card again on «Дальше» — two correct in a row.
-          setRepeatId(current.id);
+          persistMemoryStreaks(result.streaks);
           setMemoryNote("progress");
         }
       } else {
-        setRepeatId(null);
         setMemoryNote(null);
       }
     } else {
@@ -252,7 +245,6 @@ export function Trainer() {
       if (!inMemory) {
         persistMemory([...memoryIdsRef.current, current.id]);
       }
-      setRepeatId(null);
       setMemoryNote(null);
     }
   }
@@ -272,29 +264,16 @@ export function Trainer() {
     if (!memoryIdsRef.current.includes(current.id)) {
       persistMemory([...memoryIdsRef.current, current.id]);
     }
-    setRepeatId(null);
     setMemoryNote(null);
   }
 
   function handleMarkKnown() {
     if (!current) return;
-    setRepeatId(null);
     const nextMem = clearMemoryEntry(current.id);
     loadQuestion(mode, nextMem, prefs, exam, current.id, current.id);
   }
 
   function handleNext() {
-    // Memory-list card: after the 1st correct, show the same formula again.
-    if (repeatId && current?.id === repeatId) {
-      const again =
-        getFormulaById(repeatId) ??
-        filterFormulas(mode, memoryIdsRef.current, prefs).find(
-          (f) => f.id === repeatId,
-        ) ??
-        current;
-      showFormula(again);
-      return;
-    }
     loadQuestion(
       mode,
       memoryIdsRef.current,
@@ -481,13 +460,15 @@ export function Trainer() {
                       </p>
                       {memoryNote === "cleared" && (
                         <p className="feedback-answer">
-                          Два раза подряд верно — убрано из «для запоминания».
+                          Два раза подряд верно по этой формуле — убрано из
+                          «для запоминания».
                         </p>
                       )}
                       {memoryNote === "progress" && (
                         <p className="feedback-answer">
-                          Отлично. Сейчас тот же вопрос ещё раз — ответьте верно,
-                          и он исчезнет из списка ({MEMORY_CLEAR_STREAK} подряд).
+                          1 из {MEMORY_CLEAR_STREAK} верных подряд по этой
+                          формуле. Вопросы идут вперемешку — когда попадётся
+                          снова и ответите верно, уйдёт из списка.
                         </p>
                       )}
                     </>
@@ -530,6 +511,7 @@ export function Trainer() {
 
       <MemoryPanel
         ids={memoryIds}
+        streaks={memoryStreaks}
         onRemove={(id) => clearMemoryEntry(id)}
         onClear={() => {
           persistMemory([]);

@@ -686,6 +686,14 @@
   font-weight: 600;
 }
 
+.memory-streak {
+  margin-left: auto;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--ink-accent);
+  font-variant-numeric: tabular-nums;
+}
+
 .page-footer {
   text-align: center;
   font-size: 0.88rem;
