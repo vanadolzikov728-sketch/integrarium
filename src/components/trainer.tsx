@@ -15,22 +15,28 @@ import {
   filterFormulas,
   loadExamState,
   loadMemory,
+  loadMemoryStreaks,
   loadStats,
   loadStudyPrefs,
+  MEMORY_CLEAR_STREAK,
   pickNextExam,
+  registerMemoryAnswer,
   saveExamState,
   saveMemory,
+  saveMemoryStreaks,
   saveStats,
   saveStudyPrefs,
   syncExamState,
   type ExamState,
   type FilterMode,
+  type MemoryStreaks,
   type Stats,
   type StudyPrefs,
 } from "@/lib/quiz";
 import { cn } from "@/lib/utils";
 
 type Feedback = "idle" | "correct" | "wrong";
+type MemoryNote = "cleared" | "progress" | null;
 
 const FILTERS: { id: FilterMode; label: string }[] = [
   { id: "all", label: "Все" },
@@ -54,6 +60,7 @@ function promptLabel(kind: Formula["kind"]): string {
 export function Trainer() {
   const [ready, setReady] = useState(false);
   const [memoryIds, setMemoryIds] = useState<string[]>([]);
+  const [memoryStreaks, setMemoryStreaks] = useState<MemoryStreaks>({});
   const [stats, setStats] = useState<Stats>({ correct: 0, wrong: 0 });
   const [prefs, setPrefs] = useState<StudyPrefs>(() => defaultStudyPrefs());
   const [mode, setMode] = useState<FilterMode>("all");
@@ -64,6 +71,7 @@ export function Trainer() {
   const [choices, setChoices] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<Feedback>("idle");
+  const [memoryNote, setMemoryNote] = useState<MemoryNote>(null);
   const [streak, setStreak] = useState(0);
 
   const pool = useMemo(
@@ -83,6 +91,7 @@ export function Trainer() {
     const st = loadStats();
     const study = loadStudyPrefs();
     setMemoryIds(mem);
+    setMemoryStreaks(loadMemoryStreaks());
     setStats(st);
     setPrefs(study);
 
@@ -108,6 +117,11 @@ export function Trainer() {
     saveMemory(ids);
   }
 
+  function persistMemoryStreaks(next: MemoryStreaks) {
+    setMemoryStreaks(next);
+    saveMemoryStreaks(next);
+  }
+
   function persistStats(next: Stats) {
     setStats(next);
     saveStats(next);
@@ -116,6 +130,15 @@ export function Trainer() {
   function persistExam(next: ExamState) {
     setExam(next);
     saveExamState(next);
+  }
+
+  function clearMemoryEntry(id: string, ids = memoryIds, streaks = memoryStreaks) {
+    const nextIds = ids.filter((x) => x !== id);
+    const nextStreaks = { ...streaks };
+    delete nextStreaks[id];
+    persistMemory(nextIds);
+    persistMemoryStreaks(nextStreaks);
+    return nextIds;
   }
 
   function loadQuestion(
@@ -137,6 +160,7 @@ export function Trainer() {
     setChoices(picked.formula ? buildChoices(picked.formula) : []);
     setSelected(null);
     setFeedback("idle");
+    setMemoryNote(null);
   }
 
   function handleFilter(nextMode: FilterMode) {
@@ -170,18 +194,39 @@ export function Trainer() {
 
     setSelected(choice);
     const isCorrect = choice === current.answer;
+    const inMemory = memoryIds.includes(current.id);
 
     if (isCorrect) {
       setFeedback("correct");
       setStreak((s) => s + 1);
       persistStats({ ...stats, correct: stats.correct + 1 });
+
+      if (inMemory) {
+        const result = registerMemoryAnswer(
+          memoryStreaks,
+          current.id,
+          true,
+        );
+        if (result.cleared) {
+          clearMemoryEntry(current.id, memoryIds, result.streaks);
+          setMemoryNote("cleared");
+        } else {
+          persistMemoryStreaks(result.streaks);
+          setMemoryNote("progress");
+        }
+      } else {
+        setMemoryNote(null);
+      }
     } else {
       setFeedback("wrong");
       setStreak(0);
       persistStats({ ...stats, wrong: stats.wrong + 1 });
-      if (!memoryIds.includes(current.id)) {
+      const result = registerMemoryAnswer(memoryStreaks, current.id, false);
+      persistMemoryStreaks(result.streaks);
+      if (!inMemory) {
         persistMemory([...memoryIds, current.id]);
       }
+      setMemoryNote(null);
     }
   }
 
@@ -191,15 +236,17 @@ export function Trainer() {
     setSelected(null);
     setStreak(0);
     persistStats({ ...stats, wrong: stats.wrong + 1 });
+    const result = registerMemoryAnswer(memoryStreaks, current.id, false);
+    persistMemoryStreaks(result.streaks);
     if (!memoryIds.includes(current.id)) {
       persistMemory([...memoryIds, current.id]);
     }
+    setMemoryNote(null);
   }
 
   function handleMarkKnown() {
     if (!current) return;
-    const nextMem = memoryIds.filter((id) => id !== current.id);
-    persistMemory(nextMem);
+    const nextMem = clearMemoryEntry(current.id);
     loadQuestion(mode, nextMem, prefs, exam, current.id, current.id);
   }
 
@@ -375,11 +422,24 @@ export function Trainer() {
                 </div>
                 <div className="feedback-banner__text">
                   {feedback === "correct" ? (
-                    <p>
-                      {exam.phase === "first-pass" && exam.queue.length <= 1
-                        ? "Верно! Экзамен пройден — дальше повторение."
-                        : "Верно!"}
-                    </p>
+                    <>
+                      <p>
+                        {exam.phase === "first-pass" && exam.queue.length <= 1
+                          ? "Верно! Экзамен пройден — дальше повторение."
+                          : "Верно!"}
+                      </p>
+                      {memoryNote === "cleared" && (
+                        <p className="feedback-answer">
+                          Два раза подряд верно — убрано из «для запоминания».
+                        </p>
+                      )}
+                      {memoryNote === "progress" && (
+                        <p className="feedback-answer">
+                          Ещё {MEMORY_CLEAR_STREAK - 1} верный ответ подряд —
+                          и формула уйдёт из списка.
+                        </p>
+                      )}
+                    </>
                   ) : (
                     <>
                       <p>
@@ -419,8 +479,11 @@ export function Trainer() {
 
       <MemoryPanel
         ids={memoryIds}
-        onRemove={(id) => persistMemory(memoryIds.filter((x) => x !== id))}
-        onClear={() => persistMemory([])}
+        onRemove={(id) => clearMemoryEntry(id)}
+        onClear={() => {
+          persistMemory([]);
+          persistMemoryStreaks({});
+        }}
         onPractice={() => handleFilter("memory")}
       />
     </div>

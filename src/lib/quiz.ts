@@ -232,9 +232,13 @@ export function filterFormulas(
 }
 
 export const MEMORY_KEY = "integrarium-memory-v1";
+export const MEMORY_STREAK_KEY = "integrarium-memory-streak-v1";
 export const STATS_KEY = "integrarium-stats-v1";
 export const STUDY_KEY = "integrarium-study-v1";
 export const EXAM_KEY = "integrarium-exam-v1";
+
+/** Consecutive correct answers needed to leave the memory list. */
+export const MEMORY_CLEAR_STREAK = 2;
 
 export type Stats = {
   correct: number;
@@ -256,6 +260,59 @@ export function loadMemory(): string[] {
 
 export function saveMemory(ids: string[]) {
   localStorage.setItem(MEMORY_KEY, JSON.stringify(ids));
+}
+
+export type MemoryStreaks = Record<string, number>;
+
+export function loadMemoryStreaks(): MemoryStreaks {
+  if (typeof window === "undefined") return {};
+  try {
+    const raw = localStorage.getItem(MEMORY_STREAK_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return {};
+    }
+    const out: MemoryStreaks = {};
+    for (const [id, value] of Object.entries(parsed as Record<string, unknown>)) {
+      const n = Number(value);
+      if (Number.isFinite(n) && n > 0) out[id] = Math.floor(n);
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
+export function saveMemoryStreaks(streaks: MemoryStreaks) {
+  localStorage.setItem(MEMORY_STREAK_KEY, JSON.stringify(streaks));
+}
+
+/**
+ * Update consecutive-correct streak for a memory-list formula.
+ * Returns whether the formula should leave the list (2 correct in a row).
+ */
+export function registerMemoryAnswer(
+  streaks: MemoryStreaks,
+  formulaId: string,
+  correct: boolean,
+): { streaks: MemoryStreaks; cleared: boolean; streak: number } {
+  if (!correct) {
+    const next = { ...streaks };
+    delete next[formulaId];
+    return { streaks: next, cleared: false, streak: 0 };
+  }
+  const streak = (streaks[formulaId] ?? 0) + 1;
+  if (streak >= MEMORY_CLEAR_STREAK) {
+    const next = { ...streaks };
+    delete next[formulaId];
+    return { streaks: next, cleared: true, streak };
+  }
+  return {
+    streaks: { ...streaks, [formulaId]: streak },
+    cleared: false,
+    streak,
+  };
 }
 
 export function loadStats(): Stats {
