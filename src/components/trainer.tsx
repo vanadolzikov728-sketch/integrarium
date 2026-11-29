@@ -1,23 +1,29 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Check, HelpCircle, RefreshCw, X } from "lucide-react";
+import { Check, HelpCircle, RefreshCw, RotateCcw, X } from "lucide-react";
 import type { Formula } from "@/data/formulas";
 import { KatexFormula } from "@/components/katex-formula";
 import { MemoryPanel } from "@/components/memory-panel";
 import { StudyPicker } from "@/components/study-picker";
 import { Button } from "@/components/ui/button";
 import {
+  advanceExam,
   buildChoices,
+  createExamState,
   defaultStudyPrefs,
   filterFormulas,
+  loadExamState,
   loadMemory,
   loadStats,
   loadStudyPrefs,
-  pickNext,
+  pickNextExam,
+  saveExamState,
   saveMemory,
   saveStats,
   saveStudyPrefs,
+  syncExamState,
+  type ExamState,
   type FilterMode,
   type Stats,
   type StudyPrefs,
@@ -51,6 +57,9 @@ export function Trainer() {
   const [stats, setStats] = useState<Stats>({ correct: 0, wrong: 0 });
   const [prefs, setPrefs] = useState<StudyPrefs>(() => defaultStudyPrefs());
   const [mode, setMode] = useState<FilterMode>("all");
+  const [exam, setExam] = useState<ExamState>(() =>
+    createExamState([], "all"),
+  );
   const [current, setCurrent] = useState<Formula | null>(null);
   const [choices, setChoices] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -62,6 +71,13 @@ export function Trainer() {
     [mode, memoryIds, prefs],
   );
 
+  const examProgress = useMemo(() => {
+    if (exam.phase !== "first-pass" || exam.total <= 0) return null;
+    const done = Math.max(0, exam.total - exam.queue.length);
+    // Current card still counts as remaining in queue until advanced.
+    return { done, total: exam.total, left: exam.queue.length };
+  }, [exam]);
+
   useEffect(() => {
     const mem = loadMemory();
     const st = loadStats();
@@ -69,10 +85,21 @@ export function Trainer() {
     setMemoryIds(mem);
     setStats(st);
     setPrefs(study);
+
     const initialPool = filterFormulas("all", mem, study);
-    const next = pickNext(initialPool, mem);
-    setCurrent(next);
-    setChoices(next ? buildChoices(next) : []);
+    const stored = loadExamState();
+    const synced = stored
+      ? syncExamState(stored, initialPool, "all")
+      : createExamState(initialPool, "all");
+    const { formula, exam: nextExam } = pickNextExam(
+      initialPool,
+      synced,
+      mem,
+    );
+    setExam(nextExam);
+    saveExamState(nextExam);
+    setCurrent(formula);
+    setChoices(formula ? buildChoices(formula) : []);
     setReady(true);
   }, []);
 
@@ -86,33 +113,56 @@ export function Trainer() {
     saveStats(next);
   }
 
+  function persistExam(next: ExamState) {
+    setExam(next);
+    saveExamState(next);
+  }
+
   function loadQuestion(
     nextMode: FilterMode = mode,
     mem = memoryIds,
     nextPrefs = prefs,
+    examState = exam,
     exclude?: string,
+    advanceId?: string,
   ) {
     const nextPool = filterFormulas(nextMode, mem, nextPrefs);
-    const next = pickNext(nextPool, mem, exclude);
-    setCurrent(next);
-    setChoices(next ? buildChoices(next) : []);
+    let nextExam = syncExamState(examState, nextPool, nextMode);
+    if (advanceId) {
+      nextExam = advanceExam(nextExam, advanceId);
+    }
+    const picked = pickNextExam(nextPool, nextExam, mem, exclude);
+    persistExam(picked.exam);
+    setCurrent(picked.formula);
+    setChoices(picked.formula ? buildChoices(picked.formula) : []);
     setSelected(null);
     setFeedback("idle");
   }
 
   function handleFilter(nextMode: FilterMode) {
     setMode(nextMode);
-    loadQuestion(nextMode, memoryIds, prefs, current?.id);
+    const nextPool = filterFormulas(nextMode, memoryIds, prefs);
+    // Changing the section starts a fresh exam deck for that pool.
+    const fresh = createExamState(nextPool, nextMode);
+    loadQuestion(nextMode, memoryIds, prefs, fresh, current?.id);
   }
 
   function handlePrefsChange(nextPrefs: StudyPrefs) {
     setPrefs(nextPrefs);
     saveStudyPrefs(nextPrefs);
     const nextPool = filterFormulas(mode, memoryIds, nextPrefs);
-    // Refresh immediately if pool emptied or current card left the selection.
+    const synced = syncExamState(exam, nextPool, mode);
+    // If pool membership changed a lot, rebuild; syncExamState already rebuilds on key change.
     if (!current || !nextPool.some((f) => f.id === current.id)) {
-      loadQuestion(mode, memoryIds, nextPrefs, current?.id);
+      loadQuestion(mode, memoryIds, nextPrefs, synced, current?.id);
+    } else {
+      persistExam(synced);
     }
+  }
+
+  function handleRestartExam() {
+    const fresh = createExamState(pool, mode);
+    loadQuestion(mode, memoryIds, prefs, fresh);
   }
 
   function handleAnswer(choice: string) {
@@ -150,11 +200,11 @@ export function Trainer() {
     if (!current) return;
     const nextMem = memoryIds.filter((id) => id !== current.id);
     persistMemory(nextMem);
-    loadQuestion(mode, nextMem, prefs, current.id);
+    loadQuestion(mode, nextMem, prefs, exam, current.id, current.id);
   }
 
   function handleNext() {
-    loadQuestion(mode, memoryIds, prefs, current?.id);
+    loadQuestion(mode, memoryIds, prefs, exam, current?.id, current?.id);
   }
 
   if (!ready) {
@@ -200,6 +250,39 @@ export function Trainer() {
         <span>
           В колоде: <strong>{pool.length}</strong>
         </span>
+      </div>
+
+      <div className="exam-bar">
+        {exam.phase === "first-pass" && examProgress ? (
+          <p className="exam-bar__text">
+            Экзамен: вопрос{" "}
+            <strong>
+              {Math.min(examProgress.done + (current ? 1 : 0), examProgress.total)}
+            </strong>{" "}
+            из <strong>{examProgress.total}</strong>
+            <span className="exam-bar__hint"> — без повторов</span>
+          </p>
+        ) : (
+          <p className="exam-bar__text">
+            Повторение: ошибки и обычные формулы вперемешку
+            {memoryIds.length > 0 ? (
+              <>
+                {" "}
+                · в списке ошибок: <strong>{memoryIds.length}</strong>
+              </>
+            ) : null}
+          </p>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleRestartExam}
+          disabled={pool.length === 0}
+        >
+          <RotateCcw className="size-3.5" />
+          Сначала
+        </Button>
       </div>
 
       <section className="quiz-stage" aria-labelledby="quiz-prompt-label">
@@ -292,7 +375,11 @@ export function Trainer() {
                 </div>
                 <div className="feedback-banner__text">
                   {feedback === "correct" ? (
-                    <p>Верно!</p>
+                    <p>
+                      {exam.phase === "first-pass" && exam.queue.length <= 1
+                        ? "Верно! Экзамен пройден — дальше повторение."
+                        : "Верно!"}
+                    </p>
                   ) : (
                     <>
                       <p>

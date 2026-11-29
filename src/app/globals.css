@@ -344,6 +344,30 @@
   font-weight: 600;
 }
 
+.exam-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 1rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--ink-accent) 28%, var(--line));
+  background: color-mix(in srgb, var(--ink-accent) 8%, white);
+}
+
+.exam-bar__text {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.exam-bar__hint {
+  color: var(--ink-muted);
+  font-weight: 500;
+}
+
 .quiz-stage {
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.2)),

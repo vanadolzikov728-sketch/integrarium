@@ -65,7 +65,55 @@ export function buildChoices(formula: Formula): string[] {
   return shuffle([formula.answer, ...formula.distractors]);
 }
 
-export function pickNext(
+export type ExamPhase = "first-pass" | "mix";
+
+/** Exam flow: first all formulas once, then mix mistakes with the rest. */
+export type ExamState = {
+  phase: ExamPhase;
+  /** Remaining formula ids for the first pass (no repeats). */
+  queue: string[];
+  /** Total size of the first-pass deck when it was built. */
+  total: number;
+  /** Fingerprint of the active pool; rebuild when filters change. */
+  poolKey: string;
+};
+
+export function poolKeyOf(pool: Formula[], mode: FilterMode): string {
+  return `${mode}:${pool
+    .map((f) => f.id)
+    .sort()
+    .join(",")}`;
+}
+
+export function createExamState(pool: Formula[], mode: FilterMode): ExamState {
+  const queue = shuffle(pool.map((f) => f.id));
+  return {
+    phase: queue.length > 0 ? "first-pass" : "mix",
+    queue,
+    total: queue.length,
+    poolKey: poolKeyOf(pool, mode),
+  };
+}
+
+export function syncExamState(
+  exam: ExamState,
+  pool: Formula[],
+  mode: FilterMode,
+): ExamState {
+  const key = poolKeyOf(pool, mode);
+  if (exam.poolKey !== key) {
+    return createExamState(pool, mode);
+  }
+  // Drop ids that left the pool (prefs/filter narrowed).
+  const allowed = new Set(pool.map((f) => f.id));
+  const queue = exam.queue.filter((id) => allowed.has(id));
+  if (exam.phase === "first-pass" && queue.length === 0 && pool.length > 0) {
+    return { ...exam, queue, phase: "mix", total: exam.total };
+  }
+  return { ...exam, queue };
+}
+
+function pickMixed(
   pool: Formula[],
   memoryIds: string[],
   excludeId?: string,
@@ -80,9 +128,9 @@ export function pickNext(
     (f) => f.id !== excludeId && !memorySet.has(f.id),
   );
 
-  // Bias toward formulas that need memorization (~60%).
+  // After the exam pass: bias toward mistakes (~65%), else regular formulas.
   const useMemory =
-    preferred.length > 0 && (others.length === 0 || Math.random() < 0.6);
+    preferred.length > 0 && (others.length === 0 || Math.random() < 0.65);
   const source = useMemory
     ? preferred
     : others.length > 0
@@ -91,6 +139,74 @@ export function pickNext(
 
   if (source.length === 0) return pool[0] ?? null;
   return source[Math.floor(Math.random() * source.length)] ?? null;
+}
+
+/**
+ * Pick the next formula for exam mode.
+ * First pass drains `exam.queue` without repeats; then mixes memory + regular.
+ */
+export function pickNextExam(
+  pool: Formula[],
+  exam: ExamState,
+  memoryIds: string[],
+  excludeId?: string,
+): { formula: Formula | null; exam: ExamState } {
+  if (pool.length === 0) {
+    return { formula: null, exam };
+  }
+
+  const byId = new Map(pool.map((f) => [f.id, f]));
+
+  if (exam.phase === "first-pass") {
+    let queue = exam.queue;
+    // Skip exclude / missing ids at the front.
+    while (queue.length > 0) {
+      const head = queue[0]!;
+      if (head === excludeId || !byId.has(head)) {
+        queue = queue.slice(1);
+        continue;
+      }
+      break;
+    }
+
+    if (queue.length === 0) {
+      const nextExam: ExamState = { ...exam, queue: [], phase: "mix" };
+      return {
+        formula: pickMixed(pool, memoryIds, excludeId),
+        exam: nextExam,
+      };
+    }
+
+    const id = queue[0]!;
+    return {
+      formula: byId.get(id) ?? null,
+      exam: { ...exam, queue },
+    };
+  }
+
+  return {
+    formula: pickMixed(pool, memoryIds, excludeId),
+    exam,
+  };
+}
+
+/** Advance past the current first-pass card (call after answering / skipping). */
+export function advanceExam(exam: ExamState, answeredId: string): ExamState {
+  if (exam.phase !== "first-pass") return exam;
+  const queue = exam.queue.filter((id) => id !== answeredId);
+  if (queue.length === 0) {
+    return { ...exam, queue, phase: "mix" };
+  }
+  return { ...exam, queue };
+}
+
+/** @deprecated Prefer pickNextExam — kept for any external callers. */
+export function pickNext(
+  pool: Formula[],
+  memoryIds: string[],
+  excludeId?: string,
+): Formula | null {
+  return pickMixed(pool, memoryIds, excludeId);
 }
 
 function matchesPrefs(formula: Formula, prefs: StudyPrefs): boolean {
@@ -118,6 +234,7 @@ export function filterFormulas(
 export const MEMORY_KEY = "integrarium-memory-v1";
 export const STATS_KEY = "integrarium-stats-v1";
 export const STUDY_KEY = "integrarium-study-v1";
+export const EXAM_KEY = "integrarium-exam-v1";
 
 export type Stats = {
   correct: number;
@@ -173,6 +290,34 @@ export function loadStudyPrefs(): StudyPrefs {
 
 export function saveStudyPrefs(prefs: StudyPrefs) {
   localStorage.setItem(STUDY_KEY, JSON.stringify(prefs));
+}
+
+export function loadExamState(): ExamState | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(EXAM_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<ExamState>;
+    if (
+      (parsed.phase !== "first-pass" && parsed.phase !== "mix") ||
+      !Array.isArray(parsed.queue) ||
+      typeof parsed.poolKey !== "string"
+    ) {
+      return null;
+    }
+    return {
+      phase: parsed.phase,
+      queue: parsed.queue.filter((id): id is string => typeof id === "string"),
+      total: Number(parsed.total) || parsed.queue.length,
+      poolKey: parsed.poolKey,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function saveExamState(exam: ExamState) {
+  localStorage.setItem(EXAM_KEY, JSON.stringify(exam));
 }
 
 export function countEnabled(prefs: StudyPrefs): {
