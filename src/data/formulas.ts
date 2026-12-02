@@ -115,22 +115,6 @@ export const FORMULAS: Formula[] = [
     topic: "Тригонометрия",
   },
   {
-    id: "int-1sqrt",
-    kind: "integral",
-    prompt: "\\int \\dfrac{dx}{\\sqrt{1-x^{2}}}",
-    answer: "\\arcsin x",
-    distractors: ["\\arccos x", "\\operatorname{arctg} x", "\\ln|1-x^{2}|"],
-    topic: "Обратные триг.",
-  },
-  {
-    id: "int-1plus",
-    kind: "integral",
-    prompt: "\\int \\dfrac{dx}{1+x^{2}}",
-    answer: "\\operatorname{arctg} x",
-    distractors: ["\\arcsin x", "\\operatorname{arcctg} x", "\\ln|1+x^{2}|"],
-    topic: "Обратные триг.",
-  },
-  {
     id: "int-1a2x2",
     kind: "integral",
     prompt: "\\int \\dfrac{dx}{a^{2}+x^{2}}\\ (a>0)",
