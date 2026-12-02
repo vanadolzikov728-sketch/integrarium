@@ -203,7 +203,7 @@ export const FORMULAS: Formula[] = [
   {
     id: "diff-table-02",
     kind: "differential",
-    prompt: "dx\\ (a\\neq 0)",
+    prompt: "dx",
     answer: "\\dfrac{1}{a}\\,d(ax)",
     distractors: [
       "a\\,d(ax)",
