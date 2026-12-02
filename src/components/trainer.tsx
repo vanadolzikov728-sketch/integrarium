@@ -51,7 +51,7 @@ function promptLabel(kind: Formula["kind"]): string {
     case "integral":
       return "Чему равен интеграл?";
     case "differential":
-      return "Чему равен дифференциал?";
+      return "Подведите под дифференциал:";
     case "derivative":
       return "Чему равна производная?";
   }
